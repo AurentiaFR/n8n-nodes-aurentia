@@ -160,9 +160,9 @@ export const brandDnaResource: GeneratedResource = {
 		{
 			value: 'downloadPressKitPdf',
 			name: 'Download Press Kit PDF',
-			action: 'Render ONE press release (by `note_id`, from `get_press_kit`) as an A4 PDF (attachment), as it currently stands in the editor',
-			description: 'Render ONE press release (by `note_id`, from `get_press_kit`) as an A4 PDF (attachment), as it currently stands in the editor. FREE, no credit. Fails with 404 if the ID is not a press release of this project, 400 if the document is empty. Requires the `view` permission on the brand. (Historic tool name.)',
-			routeSpec: {"method":"GET","path":"/api/aurentia/brand-dna/press-kit/pdf","queryParams":["project_id:projectId","note_id:noteId"]},
+			action: 'Render ONE press release (by `note_id`, from `get_press_kit`) as an A4 PDF (default) or editable Word DOCX (format=docx), as a JSON downloadUrl and filename for the saved document',
+			description: 'Render ONE press release (by `note_id`, from `get_press_kit`) as an A4 PDF (default) or editable Word DOCX (format=docx), as a JSON downloadUrl and filename for the saved document. Present the link to the user; clicking it downloads the actual attachment after authentication. FREE, no credit. Fails with 404 if the ID is not a press release of this project, 400 if the document is empty. Requires the `view` permission on the brand. (Historic tool name.)',
+			routeSpec: {"method":"GET","path":"/api/aurentia/brand-dna/press-kit/pdf","queryParams":["project_id:projectId","note_id:noteId","format"]},
 			properties: [
 				{
 					displayName: 'Project ID',
@@ -178,6 +178,26 @@ export const brandDnaResource: GeneratedResource = {
 					required: true,
 					description: 'Press release ID (from get_press_kit)',
 					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Format',
+							name: 'format',
+							type: 'options',
+							description: 'Export format. Defaults to pdf; docx opens in Microsoft Word.',
+							default: 'docx',
+							options: [
+								{ name: 'Docx', value: 'docx' },
+								{ name: 'PDF', value: 'pdf' },
+							],
+						},
+					],
 				}
 			],
 		},

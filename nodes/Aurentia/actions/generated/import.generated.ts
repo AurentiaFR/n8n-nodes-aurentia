@@ -215,8 +215,8 @@ export const importResource: GeneratedResource = {
 		{
 			value: 'listImportTargets',
 			name: 'List Import Targets',
-			action: 'List the data domains you can import into (contacts, deals, tasks…) for the current product',
-			description: 'List the data domains you can import into (contacts, deals, tasks…) for the current product',
+			action: 'List the data domains you can import into (contacts, deals, tasks…) for the current product, their field schemas, requiresOneOf alternatives, deduplication strategies and importable/rollbackSupported flags',
+			description: 'List the data domains you can import into (contacts, deals, tasks…) for the current product, their field schemas, requiresOneOf alternatives, deduplication strategies and importable/rollbackSupported flags. Read these requirements before mapping or importing rows; a listed domain may be unavailable for import.',
 			routeSpec: {"method":"GET","path":"/api/import/targets","queryParams":[]},
 			properties: [
 
@@ -290,7 +290,7 @@ export const importResource: GeneratedResource = {
 					name: 'source',
 					type: 'json',
 					required: true,
-					description: 'Paste: { pasteText } · URL: { URL } · composio: { composio: { toolkit, objectType?, filter? } } · attachment: { attachmentId } · inline: { text } (provide a JSON object)',
+					description: 'Paste: { pasteText } · URL: { URL } — a public link: Google Sheets/Docs/Drive, Dropbox, SharePoint and GitHub share links are converted to their export, a direct file link (CSV, Excel, PDF…) is read as that file, a web page yields its data table or, without one, its text through AI extraction · composio: { composio: { toolkit, objectType?, filter? } } · attachment: { attachmentId } · inline: { text } (provide a JSON object)',
 					default: '{}',
 				},
 				{

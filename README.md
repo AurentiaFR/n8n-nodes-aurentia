@@ -21,6 +21,13 @@ Aurentia is the AI-native business OS for entrepreneurs — CRM, tasks, database
 
 ## Installation
 
+**Upgrading to 0.5.0:** review downstream forecast and website-template
+expressions first. Forecast reads prefer the workbook (`input: null`, use
+`businessPlan` and `indicators`); generation returns `workbookId`, `filledCells`
+and `creditsCharged`. Native template checkout debits Aurentia credits and
+grants an acquisition directly, without creating a new Stripe session.
+Operation identifiers remain stable. See [CHANGELOG.md](CHANGELOG.md).
+
 Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation-and-management/) in the n8n community nodes documentation.
 
 - **Self-hosted:** **Settings > Community Nodes > Install** and enter `@aurentiaai/n8n-nodes-aurentia`.

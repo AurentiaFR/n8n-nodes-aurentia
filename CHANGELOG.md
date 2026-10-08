@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 — 2026-10-08
+
+- Synchronize generated actions with the application, including quote decisions, observed competitor/client matches, the shareable score card and versioned forecast horizon changes.
+- **Migration:** Get Project Forecast reads the canonical workbook when present (`source: workbook`, `input: null`); use `businessPlan` and `indicators` in downstream expressions. Generate Project Forecast fills empty workbook input cells and returns `workbookId`, `filledCells` and `creditsCharged`, preserving existing data.
+- **Migration:** Checkout Native Website Template now pays the published price in Aurentia credits and grants an acquisition directly. Remove downstream steps that expect a new Stripe session URL. Resume checkout remains for older Stripe acquisitions only.
+- **Migration:** Draft Booking Page Promo Post requires an Operation ID UUID. Generate it once per requested draft and preserve it across retries; the API already requires this identifier. The operation creates a draft only.
+- Press release export supports PDF and editable Word via a JSON download link. Existing action identifiers remain stable; review downstream expressions affected by the API response changes before upgrading.
+
 ## 0.4.4 — 2026-09-30
 
 - Regenerate the Aurentia registry surface: 90 generated resources and 1,705 operations, including the owner-authorized Shared Access settings resource.

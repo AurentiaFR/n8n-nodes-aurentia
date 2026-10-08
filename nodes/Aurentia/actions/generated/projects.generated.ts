@@ -1787,6 +1787,33 @@ export const projectsResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'getShareableScoreCard',
+			name: 'Get Shareable Score Card',
+			action: 'Read the existing project score projected to a shareable card: projectName, global, six numeric axes and computedAt only',
+			description: 'Read the existing project score projected to a shareable card: projectName, global, six numeric axes and computedAt only. Does not generate a score, charge credits or publish the project. To export the PNG, direct the user to Create my score card on the project board. Never claim this JSON is a downloadable image.',
+			routeSpec: {"method":"GET","path":"/api/aurentia/projects/{project_id}/public-score","queryParams":["format"]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'project_id',
+					type: 'string',
+					required: true,
+					description: 'The project ID for this operation',
+					default: '',
+				},
+				{
+					displayName: 'Format',
+					name: 'format',
+					type: 'options',
+					required: true,
+					default: 'card',
+					options: [
+						{ name: 'Card', value: 'card' },
+					],
+				}
+			],
+		},
+		{
 			value: 'getUniverseCriteria',
 			name: 'Get Universe Criteria',
 			action: 'The criteria attached to the project\'s universes — what each category expects before its deliverables are considered complete',
@@ -4037,6 +4064,31 @@ export const projectsResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'veilleGetClientProximity',
+			name: 'Veille Get Client Proximity',
+			action: 'Cross project CRM company names against cached public evidence of a competitor',
+			description: 'Cross project CRM company names against cached public evidence of a competitor. A matching name alone is ambiguous. Every result includes an observed source and date; none proves an active contract. Both CRM view and Veille view are required. Does not call an AI model or send CRM names to a third party.',
+			routeSpec: {"method":"GET","path":"/api/projects/{project_id}/competitors/{competitor_id}/client-proximity","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'project_id',
+					type: 'string',
+					required: true,
+					description: 'The project ID for this operation',
+					default: '',
+				},
+				{
+					displayName: 'Competitor ID',
+					name: 'competitor_id',
+					type: 'string',
+					required: true,
+					description: 'The competitor ID for this operation',
+					default: '',
+				}
+			],
+		},
+		{
 			value: 'veilleGetMarketContext',
 			name: 'Veille Get Market Context',
 			action: 'Read the project’s market context aggregated from real saved observations for 7, 30 or 90 days',
@@ -4454,6 +4506,50 @@ export const projectsResource: GeneratedResource = {
 					required: true,
 					description: 'Competitor_analyses row ID (required)',
 					default: '',
+				}
+			],
+		},
+		{
+			value: 'veilleResolveClientProximity',
+			name: 'Veille Resolve Client Proximity',
+			action: 'Confirm/dismiss/reset one observed CRM/public-reference identity match explicitly checked by the user',
+			description: 'Confirm/dismiss/reset one observed CRM/public-reference identity match explicitly checked by the user. Requires human confirmation, Veille edit and CRM view. Does not assert a current contract. Key must be returned by veille_get_client_proximity.',
+			routeSpec: {"method":"POST","path":"/api/projects/{project_id}/competitors/{competitor_id}/client-proximity","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'project_id',
+					type: 'string',
+					required: true,
+					description: 'The project ID for this operation',
+					default: '',
+				},
+				{
+					displayName: 'Competitor ID',
+					name: 'competitor_id',
+					type: 'string',
+					required: true,
+					description: 'The competitor ID for this operation',
+					default: '',
+				},
+				{
+					displayName: 'Key',
+					name: 'key',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Resolution',
+					name: 'resolution',
+					type: 'options',
+					required: true,
+					default: 'confirmed',
+					options: [
+						{ name: 'Confirmed', value: 'confirmed' },
+						{ name: 'Dismissed', value: 'dismissed' },
+						{ name: 'Reset', value: 'reset' },
+					],
 				}
 			],
 		},

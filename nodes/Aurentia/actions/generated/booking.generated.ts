@@ -429,7 +429,7 @@ export const bookingResource: GeneratedResource = {
 			value: 'draftBookingPagePromoPost',
 			name: 'Draft Booking Page Promo Post',
 			action: 'Write, with AI, a promotional post as a DRAFT for a booking page (text adapted to each `platform` + a per-platform tracked link) and attach it to the page',
-			description: 'Write, with AI, a promotional post as a DRAFT for a booking page (text adapted to each `platform` + a per-platform tracked link) and attach it to the page. Costs credits (`social_post_generation`, refunded if the generation fails). IT NEVER PUBLISHES: the draft follows the normal circuit (review → submission → publication) — say that to the person and offer to open it in the social composer. `platforms` needs at least one connected social platform. `pageId` comes from `list_booking_pages`. Can take up to 60 s.',
+			description: 'Write, with AI, a promotional post as a DRAFT for a booking page (text adapted to each `platform` + a per-platform tracked link) and attach it to the page. Costs credits (`social_post_generation`, refunded if the generation fails). IT NEVER PUBLISHES: the draft follows the normal circuit (review → submission → publication) — say that to the person and offer to open it in the social composer. `platforms` needs at least one connected social platform. `pageId` comes from `list_booking_pages`. Supply a unique `operationId` UUID for this generation and reuse it when retrying the same request. Can take up to 60 s.',
 			routeSpec: {"method":"POST","path":"/api/booking/pages/{pageId}/publish-social","queryParams":[]},
 			properties: [
 				{
@@ -438,6 +438,14 @@ export const bookingResource: GeneratedResource = {
 					type: 'string',
 					required: true,
 					description: 'Booking page UUID',
+					default: '',
+				},
+				{
+					displayName: 'Operation ID',
+					name: 'operationId',
+					type: 'string',
+					required: true,
+					description: 'Unique operation UUID for this generation; reuse for retries of the same request',
 					default: '',
 				},
 				{

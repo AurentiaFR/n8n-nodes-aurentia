@@ -350,6 +350,23 @@ export const devisResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'getQuoteDecisions',
+			name: 'Get Quote Decisions',
+			action: 'Read private internal quote approval and recorded client answers',
+			description: 'Read private internal quote approval and recorded client answers. Approval is invalidated after any content change. Manual answers never replace an online signature. This is private; never include notes in the client PDF.',
+			routeSpec: {"method":"GET","path":"/api/aurentia/devis/{id}/decisions","queryParams":[]},
+			properties: [
+				{
+					displayName: 'ID',
+					name: 'id',
+					type: 'string',
+					required: true,
+					description: 'The ID for this operation',
+					default: '',
+				}
+			],
+		},
+		{
 			value: 'getQuotePaymentStatus',
 			name: 'Get Quote Payment Status',
 			action: 'Read the payment status of a quote: `none`, `pending` or `paid`, plus the payment date and whether the project\'s Stripe account is ready to take charges',
@@ -475,6 +492,76 @@ export const devisResource: GeneratedResource = {
 					required: true,
 					description: 'Quote ID',
 					default: '',
+				}
+			],
+		},
+		{
+			value: 'recordQuoteDecision',
+			name: 'Record Quote Decision',
+			action: 'Record an INTERNAL review or a client response explicitly reported by the user',
+			description: 'Record an INTERNAL review or a client response explicitly reported by the user. Requires human confirmation. Read the saved revision with get_quote_decisions first. accepted/refused require channel and contactName; no signature is created and the sent PDF stays unchanged. Never approve a quote autonomously.',
+			routeSpec: {"method":"POST","path":"/api/aurentia/devis/{id}/decisions","queryParams":[]},
+			properties: [
+				{
+					displayName: 'ID',
+					name: 'id',
+					type: 'string',
+					required: true,
+					description: 'The ID for this operation',
+					default: '',
+				},
+				{
+					displayName: 'Revision',
+					name: 'revision',
+					type: 'number',
+					required: true,
+					default: 0,
+				},
+				{
+					displayName: 'Kind',
+					name: 'kind',
+					type: 'options',
+					required: true,
+					default: 'accepted',
+					options: [
+						{ name: 'Accepted', value: 'accepted' },
+						{ name: 'Approved', value: 'approved' },
+						{ name: 'Refused', value: 'refused' },
+						{ name: 'Revision Requested', value: 'revision_requested' },
+					],
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Channel',
+							name: 'channel',
+							type: 'options',
+							default: 'email',
+							options: [
+								{ name: 'Email', value: 'email' },
+								{ name: 'Meeting', value: 'meeting' },
+								{ name: 'Other', value: 'other' },
+								{ name: 'Phone', value: 'phone' },
+							],
+						},
+						{
+							displayName: 'Contact Name',
+							name: 'contactName',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Note',
+							name: 'note',
+							type: 'string',
+							default: '',
+						},
+					],
 				}
 			],
 		},

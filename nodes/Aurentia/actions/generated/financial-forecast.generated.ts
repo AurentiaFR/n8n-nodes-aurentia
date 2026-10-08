@@ -391,8 +391,8 @@ export const financialForecastResource: GeneratedResource = {
 		{
 			value: 'generateProjectForecast',
 			name: 'Generate Project Forecast',
-			action: 'AI-generate the project financial forecast (prévisionnel)',
-			description: 'AI-generate the project financial forecast (prévisionnel). Charges credits.',
+			action: 'AI-fill empty input cells in the project financial forecast workbook; creates a workbook when absent',
+			description: 'AI-fill empty input cells in the project financial forecast workbook; creates a workbook when absent. Existing values and formulas are never overwritten. Returns workbookId, filledCells and creditsCharged; no charge when nothing is filled.',
 			routeSpec: {"method":"POST","path":"/api/aurentia/financial-forecast/generate","queryParams":[]},
 			properties: [
 				{
@@ -453,8 +453,8 @@ export const financialForecastResource: GeneratedResource = {
 		{
 			value: 'getProjectForecast',
 			name: 'Get Project Forecast',
-			action: 'Get the project financial forecast (prévisionnel) — revenue/cost projection',
-			description: 'Get the project financial forecast (prévisionnel) — revenue/cost projection',
+			action: 'Read the project financial forecast from the current workbook when one exists: real monthly horizon, three-year business plan, key indicators and calculation issues',
+			description: 'Read the project financial forecast from the current workbook when one exists: real monthly horizon, three-year business plan, key indicators and calculation issues. An older encrypted forecast is returned only for projects with no workbook. When source is workbook, input is null; use businessPlan and indicators rather than the old blob.',
 			routeSpec: {"method":"GET","path":"/api/aurentia/financial-forecast","queryParams":["project_id:projectId","tier"]},
 			properties: [
 				{
@@ -625,6 +625,37 @@ export const financialForecastResource: GeneratedResource = {
 							default: '',
 						},
 					],
+				}
+			],
+		},
+		{
+			value: 'updateForecastHorizon',
+			name: 'Update Forecast Horizon',
+			action: 'Change the existing project forecast workbook horizon to 12–120 months, without replacing its lines, cells or scenarios',
+			description: 'Change the existing project forecast workbook horizon to 12–120 months, without replacing its lines, cells or scenarios. Read list_forecast_scenarios first and pass its current version as baseVersion. Requires finance editing permission. A reduction is refused when persisted cells or scenario overrides exist beyond the new last month; do not delete them to force it. On 409, reread and confirm the intended horizon before retrying. Returns months and the new version.',
+			routeSpec: {"method":"PATCH","path":"/api/aurentia/financial-forecast/workbook","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'projectId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Months',
+					name: 'months',
+					type: 'number',
+					required: true,
+					default: 0,
+				},
+				{
+					displayName: 'Base Version',
+					name: 'baseVersion',
+					type: 'string',
+					required: true,
+					description: 'Current workbook version returned by list_forecast_scenarios; never invent it',
+					default: '',
 				}
 			],
 		},

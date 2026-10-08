@@ -213,8 +213,8 @@ export const siteWebResource: GeneratedResource = {
 		{
 			value: 'checkoutNativeWebsiteTemplate',
 			name: 'Checkout Native Website Template',
-			action: 'Prepare Stripe payment for one native template instance',
-			description: 'Prepare Stripe payment for one native template instance. Charges EUR, never credits. Read server price and obtain explicit purchase approval first. A checkout return is not proof of payment.',
+			action: 'Buy one native website template with Aurentia credits',
+			description: 'Buy one native website template with Aurentia credits. The server debits the exact published price once (4900, 5900 or 7900 credits) and immediately grants one site instance. Read the server price and obtain explicit purchase approval first. Reuse requestKey on retry.',
 			routeSpec: {"method":"POST","path":"/api/aurentia/site-web/templates/{slug}/checkout","queryParams":[]},
 			properties: [
 				{
@@ -1653,8 +1653,8 @@ export const siteWebResource: GeneratedResource = {
 		{
 			value: 'listNativeWebsiteTemplates',
 			name: 'List Native Website Templates',
-			action: 'List official paid native website templates, server EUR prices, sales availability and personal acquisitions',
-			description: 'List official paid native website templates, server EUR prices, sales availability and personal acquisitions. Entrepreneurs only. Never promise purchase while salesOpen is false.',
+			action: 'List official paid native website templates, server priceCredits, sales availability and personal acquisitions',
+			description: 'List official paid native website templates, server priceCredits, sales availability and personal acquisitions. New purchases are charged in Aurentia credits; priceCents and currency describe legacy Stripe acquisitions. Entrepreneurs only. Never promise purchase while salesOpen is false or the template is unavailable.',
 			routeSpec: {"method":"GET","path":"/api/aurentia/site-web/templates","queryParams":[]},
 			properties: [
 
@@ -2368,8 +2368,8 @@ export const siteWebResource: GeneratedResource = {
 		{
 			value: 'resumeNativeWebsiteTemplateCheckout',
 			name: 'Resume Native Website Template Checkout',
-			action: 'Resume the existing owner-bound pending Stripe session for this exact acquisition/version',
-			description: 'Resume the existing owner-bound pending Stripe session for this exact acquisition/version. No new session, price, project or version. Requires salesOpen and explicit purchase approval. Paid or consumed acquisitions use status/use instead.',
+			action: 'Legacy recovery only: resume an existing owner-bound Stripe session from an older acquisition',
+			description: 'Legacy recovery only: resume an existing owner-bound Stripe session from an older acquisition. New template purchases use credits through checkout_native_website_template. No new session, price, project or version. Requires explicit approval.',
 			routeSpec: {"method":"POST","path":"/api/aurentia/site-web/template-acquisitions/{acquisitionId}/checkout","queryParams":[]},
 			properties: [
 				{
