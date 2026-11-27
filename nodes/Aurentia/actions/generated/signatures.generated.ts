@@ -25,38 +25,42 @@ export const signaturesResource: GeneratedResource = {
 		{
 			value: 'listMySignatureRequests',
 			name: 'List My Signature Requests',
-			action: 'List the electronic-signature requests the caller owns on Aurentia (ID, document name, status, signers, expiry)',
-			description: 'List the electronic-signature requests the caller owns on Aurentia (ID, document name, status, signers, expiry). The route always scopes to the authenticated user\'s own Aurentia requests — there is nothing to pass. It is the only tool that returns the request ID required by `send_signature_request` and `get_my_signature_request`. Quotes are NOT here: a quote is signed through its own public link (`mint_quote_signing_link`).',
-			routeSpec: {"method":"GET","path":"/api/signatures","queryParams":[]},
+			action: 'List the electronic-signature requests of the projects the caller can read (ID, document name, status, signers, expiry)',
+			description: 'List the electronic-signature requests of the projects the caller can read (ID, document name, status, signers, expiry). `project_id` narrows the list to one project. It is the only tool that returns the request ID required by `send_signature_request` and `get_my_signature_request`. Quotes are NOT here: a quote is signed through its own public link (`mint_quote_signing_link`).',
+			routeSpec: {"method":"GET","path":"/api/signatures","queryParams":["project_id"]},
 			properties: [
-
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Project ID',
+							name: 'project_id',
+							type: 'string',
+							description: 'Project ID. Optional.',
+							default: '',
+						},
+					],
+				}
 			],
 		},
 		{
 			value: 'requestDocumentSignature',
 			name: 'Request Document Signature',
 			action: 'Prepare an electronic signature request on a document (a PDF reachable at `document_url`) for one or more signers',
-			description: 'Prepare an electronic signature request on a document (a PDF reachable at `document_url`) for one or more signers. Nothing is sent by this call: the request is created in status `pending`, with a signature field auto-placed per signer if you give none; invitations go out only when `send_signature_request` moves it to `sent`. `signing_mode: sequential` makes signers sign in the order given. For a QUOTE, do not use this: the quote has its own signing link (`mint_quote_signing_link`). `user_id` must be the caller\'s own user ID and `product` must stay `aurentia`; `agency_id` is never sent from Aurentia. Signers\' emails must be distinct.',
+			description: 'Prepare an electronic signature request on a document (a PDF reachable at `document_url`) for one or more signers. Nothing is sent by this call: the request is created in status `pending`, with a signature field auto-placed per signer if you give none; invitations go out only when `send_signature_request` moves it to `sent`. `signing_mode: sequential` makes signers sign in the order given. For a QUOTE, do not use this: the quote has its own signing link (`mint_quote_signing_link`). The request belongs to `project_id`, and the caller needs the right to edit that project; `agency_id` is never sent from Aurentia. Signers\' emails must be distinct.',
 			routeSpec: {"method":"POST","path":"/api/signatures","queryParams":[]},
 			properties: [
 				{
-					displayName: 'User ID',
-					name: 'user_id',
+					displayName: 'Project ID',
+					name: 'project_id',
 					type: 'string',
 					required: true,
-					description: 'The caller\'s own user ID (owner of the request)',
+					description: 'Project the request belongs to',
 					default: '',
-				},
-				{
-					displayName: 'Product',
-					name: 'product',
-					type: 'options',
-					required: true,
-					description: 'Always \'aurentia\'',
-					default: 'aurentia',
-					options: [
-						{ name: 'Aurentia', value: 'aurentia' },
-					],
 				},
 				{
 					displayName: 'Document URL',
@@ -152,7 +156,7 @@ export const signaturesResource: GeneratedResource = {
 			value: 'sendSignatureRequest',
 			name: 'Send Signature Request',
 			action: 'Move a signature request the caller owns to a new status',
-			description: 'Move a signature request the caller owns to a new status. Use it for TWO things only: `sent` — emails the signing invitation to every signer (or the first one in sequential mode) and starts the reminder workflow; that email cannot be recalled, so the person must have validated the document and the signers; and `expired` — voids a request nobody should sign anymore. NEVER set `signed`, `opened` or `refused` by hand: those are written by the signers\' own acts through their link; forcing `signed` here fabricates a signature state with no signature, no sealed PDF and no certificate. `pending` is the initial state, not a target. Owner scope is the caller (`userId` in the body is ignored server-side; never send `agencyId` from Aurentia).',
+			description: 'Move a signature request the caller owns to a new status. Use it for TWO things only: `sent` — emails the signing invitation to every signer (or the first one in sequential mode) and starts the reminder workflow; that email cannot be recalled, so the person must have validated the document and the signers; and `expired` — voids a request nobody should sign anymore. `signed`, `opened` and `refused` are refused by the server: only the signers\' own acts through their link write them. `pending` is the initial state, not a target. The right comes from the request\'s project (`userId` in the body is ignored server-side; never send `agencyId` from Aurentia).',
 			routeSpec: {"method":"PUT","path":"/api/signatures/{id}","queryParams":[]},
 			properties: [
 				{

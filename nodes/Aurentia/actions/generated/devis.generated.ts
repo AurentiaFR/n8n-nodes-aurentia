@@ -586,7 +586,7 @@ export const devisResource: GeneratedResource = {
 			value: 'sendQuote',
 			name: 'Send Quote',
 			action: 'Email a quote (devis) to a client for the FIRST time, with the branded PDF attached and a public view/accept link',
-			description: 'Email a quote (devis) to a client for the FIRST time, with the branded PDF attached and a public view/accept link. Marks the quote as sent. NEVER USE IT TO FOLLOW UP ON A QUOTE THAT GOT NO ANSWER — that is `follow_up_quote`. Re-sending through here REWRITES `sent_at` to now on any quote that is not yet accepted or signed, which makes the quote disappear from the weekly « devis sans réponse » automation (it looks for quotes sent more than 7 days ago): the follow-up would erase the very data the follow-up runs on.',
+			description: 'Email a quote (devis) to a client for the FIRST time, with the branded PDF attached and a public view/accept link. Marks the quote as sent. NEVER USE IT TO FOLLOW UP ON A QUOTE THAT GOT NO ANSWER — that is `follow_up_quote`. Retries preserve the original sent_at and reuse the delivery receipt; an uncertain send cannot be retried through another provider.',
 			routeSpec: {"method":"POST","path":"/api/aurentia/devis/{id}/send","queryParams":[]},
 			properties: [
 				{
@@ -612,10 +612,34 @@ export const devisResource: GeneratedResource = {
 					default: {},
 					options: [
 						{
+							displayName: 'Accepted Policy',
+							name: 'accepted_policy',
+							type: 'options',
+							description: 'Only provide after explicit seller consent: Free 4%, Starter 3%, Pro 1.5%, Scale 1% of paid TTC, plus Stripe processing fees',
+							default: 'quotes-2026-10-09',
+							options: [
+								{ name: 'Quotes 2026 10 09', value: 'quotes-2026-10-09' },
+							],
+						},
+						{
+							displayName: 'Connection ID',
+							name: 'connection_id',
+							type: 'string',
+							description: 'Optional Gmail connection owned by the actor',
+							default: '',
+						},
+						{
 							displayName: 'Message',
 							name: 'message',
 							type: 'string',
 							default: '',
+						},
+						{
+							displayName: 'Payment Enabled',
+							name: 'payment_enabled',
+							type: 'boolean',
+							description: 'Whether offer payment after acceptance. Requires the seller to explicitly accept the commission terms.',
+							default: false,
 						},
 						{
 							displayName: 'Recipient Name',
@@ -628,6 +652,18 @@ export const devisResource: GeneratedResource = {
 							name: 'subject',
 							type: 'string',
 							default: '',
+						},
+						{
+							displayName: 'Transport',
+							name: 'transport',
+							type: 'options',
+							description: 'Auto uses an authorized connected Gmail, otherwise Aurentia. Never switch provider after an uncertain send.',
+							default: 'aurentia',
+							options: [
+								{ name: 'Aurentia', value: 'aurentia' },
+								{ name: 'Auto', value: 'auto' },
+								{ name: 'Gmail', value: 'gmail' },
+							],
 						},
 					],
 				}

@@ -323,6 +323,58 @@ export const socialMediaResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'attachMediaToPost',
+			name: 'Attach Media To Post',
+			action: 'Attach an image or a video to a social post (draft or scheduled)',
+			description: 'Attach an image or a video to a social post (draft or scheduled). Pass `postId` and EITHER `storagePath` — the `storage_path` returned by `upload_media` (the media is copied under the post; the original stays usable) — OR `sourceJobId`, the ID of a finished studio/media generation. Returns the media row: its `ID` goes into `create_post` / `update_post` `content.upload_ids` to order the media. The same checks as an upload from the composer run (real size, file signature, antivirus). Formats JPEG, PNG, GIF, WebP, MP4, MOV, WebM. Free.',
+			routeSpec: {"method":"POST","path":"/api/aurentia/social-media/media/upload","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Post ID',
+					name: 'postId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Alt Text',
+							name: 'altText',
+							type: 'string',
+							description: 'Alternative text for accessibility (describe the image)',
+							default: '',
+						},
+						{
+							displayName: 'File Name',
+							name: 'fileName',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Source Job ID',
+							name: 'sourceJobId',
+							type: 'string',
+							description: 'Finished generation job ID (instead of storagePath)',
+							default: '',
+						},
+						{
+							displayName: 'Storage Path',
+							name: 'storagePath',
+							type: 'string',
+							description: 'Storage_path from upload_media',
+							default: '',
+						},
+					],
+				}
+			],
+		},
+		{
 			value: 'blogToPosts',
 			name: 'Blog To Posts',
 			action: 'Turn a long article into social posts',
@@ -880,7 +932,7 @@ export const socialMediaResource: GeneratedResource = {
 					name: 'redirectUrl',
 					type: 'string',
 					required: true,
-					description: 'Where the person lands once they have authorized the account. MANDATORY, and the host is checked against a strict allowlist: only https on an Aurentia host (entrepreneurs.aurentia.fr, app.aurentia.fr, entreprises.aurentia.fr, freelance.aurentia.fr, aurentia.fr…). Anything else — a Bundle.social URL, a customer domain, http — is rejected (400). Send the page the person should come back to, normally https://entrepreneurs.aurentia.fr/social-media.',
+					description: 'Where the person lands once they have authorized the account. MANDATORY, and the host is checked against a strict allowlist: only https on an Aurentia host (app.aurentia.fr, entrepreneurs.aurentia.fr, entreprises.aurentia.fr, freelance.aurentia.fr, aurentia.fr…). Anything else — a Bundle.social URL, a customer domain, http — is rejected (400). Send the page the person should come back to, normally https://app.aurentia.fr/social-media.',
 					default: '',
 				},
 				{
@@ -4009,8 +4061,8 @@ export const socialMediaResource: GeneratedResource = {
 		{
 			value: 'getGeoVisibility',
 			name: 'Get Geo Visibility',
-			action: 'Read the evidence-based AI-search visibility cockpit across ChatGPT, Perplexity, Gemini, Claude, Grok and Exa: measured coverage, score, deltas, engines, queries, citations, competitors and recent changes',
-			description: 'Read the evidence-based AI-search visibility cockpit across ChatGPT, Perplexity, Gemini, Claude, Grok and Exa: measured coverage, score, deltas, engines, queries, citations, competitors and recent changes. Missing and failed measurements remain explicit.',
+			action: 'Read the evidence-based AI Visibility (GEO) cockpit across ChatGPT, Perplexity, Gemini, Claude, Grok and Exa: measured coverage, score, deltas, engines, queries, citations, competitors and recent changes',
+			description: 'Read the evidence-based AI Visibility (GEO) cockpit across ChatGPT, Perplexity, Gemini, Claude, Grok and Exa: measured coverage, score, deltas, engines, queries, citations, competitors and recent changes. Missing and failed measurements remain explicit.',
 			routeSpec: {"method":"GET","path":"/api/aurentia/social-media/geo/dashboard","queryParams":["project_id:projectId","period","engine","language","region","segment"]},
 			properties: [
 				{
@@ -4085,7 +4137,7 @@ export const socialMediaResource: GeneratedResource = {
 			name: 'Get Geo Visibility Signals',
 			action: 'List the project’s real GEO signals awaiting human review: versioned brand-truth contradictions, query candidates from authorized sources, and grouped actionable alerts',
 			description: 'List the project’s real GEO signals awaiting human review: versioned brand-truth contradictions, query candidates from authorized sources, and grouped actionable alerts. Read this before reviewing a signal.',
-			routeSpec: {"method":"GET","path":"/api/aurentia/social-media/geo/signals","queryParams":["projectId"]},
+			routeSpec: {"method":"GET","path":"/api/aurentia/social-media/geo/signals","queryParams":["projectId","veilleSources"]},
 			properties: [
 				{
 					displayName: 'Project ID',
@@ -4093,6 +4145,25 @@ export const socialMediaResource: GeneratedResource = {
 					type: 'string',
 					required: true,
 					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Veille Sources',
+							name: 'veilleSources',
+							type: 'options',
+							description: 'Return the latest 30 authorized Monitoring sources for a candidate proposal instead of GEO signals',
+							default: 'true',
+							options: [
+								{ name: 'True', value: 'true' },
+							],
+						},
+					],
 				}
 			],
 		},
@@ -4183,6 +4254,49 @@ export const socialMediaResource: GeneratedResource = {
 					required: true,
 					description: 'The job ID for this operation',
 					default: '',
+				}
+			],
+		},
+		{
+			value: 'getNetworkInsightDetails',
+			name: 'Get Network Insight Details',
+			action: 'Read cached Facebook click breakdown, Instagram profile link taps or LinkedIn engagement sources',
+			description: 'Read cached Facebook click breakdown, Instagram profile link taps or LinkedIn engagement sources. No paid refresh. postId is a local published post UUID; omit for account insights.',
+			routeSpec: {"method":"GET","path":"/api/aurentia/social-media/bundle-social/insights","queryParams":["projectId","platform","postId"]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'projectId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Platform',
+					name: 'platform',
+					type: 'options',
+					required: true,
+					default: 'FACEBOOK',
+					options: [
+						{ name: 'FACEBOOK', value: 'FACEBOOK' },
+						{ name: 'INSTAGRAM', value: 'INSTAGRAM' },
+						{ name: 'LINKEDIN', value: 'LINKEDIN' },
+					],
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Post ID',
+							name: 'postId',
+							type: 'string',
+							default: '',
+						},
+					],
 				}
 			],
 		},
@@ -5202,8 +5316,8 @@ export const socialMediaResource: GeneratedResource = {
 		{
 			value: 'listInboxExtras',
 			name: 'List Inbox Extras',
-			action: 'List unified inbox extras (emails + bot DMs) for the current user — PRD-186',
-			description: 'List unified inbox extras (emails + bot DMs) for the current user — PRD-186. Pairs with the PRD-109 social inbox.',
+			action: 'List unified inbox extras (emails) for the current user — PRD-186',
+			description: 'List unified inbox extras (emails) for the current user — PRD-186. Pairs with the PRD-109 social inbox.',
 			routeSpec: {"method":"GET","path":"/api/aurentia/social-media/inbox/extras","queryParams":["source","unreadOnly","search","limit"]},
 			properties: [
 				{
@@ -5231,7 +5345,7 @@ export const socialMediaResource: GeneratedResource = {
 							displayName: 'Source',
 							name: 'source',
 							type: 'string',
-							description: 'Email_gmail | email_outlook | telegram_bot | discord_bot',
+							description: 'Email_gmail | email_outlook',
 							default: '',
 						},
 						{
@@ -6393,8 +6507,8 @@ export const socialMediaResource: GeneratedResource = {
 		{
 			value: 'proposeGeoQueryCandidate',
 			name: 'Propose Geo Query Candidate',
-			action: 'Place a manually supplied prospect question in the GEO review queue',
-			description: 'Place a manually supplied prospect question in the GEO review queue. It is not activated or scanned until a human accepts it.',
+			action: 'FREE',
+			description: 'FREE. Optionally provide signalId from get_geo_visibility_signals (veilleSources=true) to attach a verified Monitoring signal; retries of the same signal/question/language are deduplicated. No model, charge or scan. Place a manually supplied prospect question in the GEO review queue. It is not activated or scanned until a human accepts it.',
 			routeSpec: {"method":"POST","path":"/api/aurentia/social-media/geo/signals","queryParams":[],"body":{"provenance":"manual"}},
 			properties: [
 				{
@@ -6444,6 +6558,13 @@ export const socialMediaResource: GeneratedResource = {
 							displayName: 'Segment',
 							name: 'segment',
 							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Signal ID',
+							name: 'signalId',
+							type: 'string',
+							description: 'Optional exact Monitoring signal ID from this project or agency workspace',
 							default: '',
 						},
 					],
@@ -7207,6 +7328,54 @@ export const socialMediaResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'repostXPost',
+			name: 'Repost X Post',
+			action: 'Repost or undo a repost on the connected X account',
+			description: 'Repost or undo a repost on the connected X account. Costs 8 credits to repost, 5 to undo. Keep requestId unchanged when retrying the SAME request. Never retry uncertain results with a new ID. Public action requiring approval.',
+			routeSpec: {"method":"POST","path":"/api/aurentia/social-media/bundle-social/twitter/repost","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'projectId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Target',
+					name: 'target',
+					type: 'string',
+					required: true,
+					description: 'Native numeric tweet ID or https://x.com/user/status/ID URL',
+					default: '',
+				},
+				{
+					displayName: 'Request ID',
+					name: 'requestId',
+					type: 'string',
+					required: true,
+					description: 'Stable idempotency UUID for this action',
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Undo',
+							name: 'undo',
+							type: 'boolean',
+							description: 'Whether to enable undo',
+							default: false,
+						},
+					],
+				}
+			],
+		},
+		{
 			value: 'repurposeYoutubeVideo',
 			name: 'Repurpose Youtube Video',
 			action: 'Transforme une vidéo YouTube PUBLIQUE en posts natifs pour plusieurs réseaux, à partir de sa transcription automatique',
@@ -7609,8 +7778,8 @@ export const socialMediaResource: GeneratedResource = {
 		{
 			value: 'runGeoScan',
 			name: 'Run Geo Scan',
-			action: 'Trigger a manual GEO/AI-search visibility scan now (rate-limited 1/h per brand)',
-			description: 'Trigger a manual GEO/AI-search visibility scan now (rate-limited 1/h per brand). Charges 3 credits per query×engine.',
+			action: 'Trigger a manual AI Visibility (GEO) scan now (rate-limited 1/h per brand)',
+			description: 'Trigger a manual AI Visibility (GEO) scan now (rate-limited 1/h per brand). Charges 3 credits per query×engine.',
 			routeSpec: {"method":"POST","path":"/api/aurentia/social-media/geo/scan","queryParams":[]},
 			properties: [
 				{

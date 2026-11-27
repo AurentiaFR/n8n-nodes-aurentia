@@ -46,6 +46,46 @@ export const driveResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'copyDriveFiles',
+			name: 'Copy Drive Files',
+			action: 'Aurentia: copy drive files ("(copie)" is added to the name) into a folder of the drive given by projectId (omit it for My Drive)',
+			description: 'Aurentia: copy drive files ("(copie)" is added to the name) into a folder of the drive given by projectId (omit it for My Drive). Reading the source is enough; the copy counts toward storage. Files only, 50 at most. Public links, favorites and versions are not copied.',
+			routeSpec: {"method":"POST","path":"/api/aurentia/drive/files/batch","queryParams":["projectId"],"body":{"action":"copy"}},
+			properties: [
+				{
+					displayName: 'File IDs',
+					name: 'file_ids',
+					type: 'json',
+					required: true,
+					description: 'Provide a JSON array',
+					default: '[]',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Project ID',
+							name: 'projectId',
+							type: 'string',
+							description: 'Destination drive',
+							default: '',
+						},
+						{
+							displayName: 'Target Folder ID',
+							name: 'target_folder_id',
+							type: 'string',
+							description: 'Destination folder; omit for the drive root',
+							default: '',
+						},
+					],
+				}
+			],
+		},
+		{
 			value: 'createDriveFolder',
 			name: 'Create Drive Folder',
 			action: 'Aurentia: create a folder',
@@ -192,6 +232,30 @@ export const driveResource: GeneratedResource = {
 					description: 'The file ID for this operation',
 					default: '',
 				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Project ID',
+							name: 'projectId',
+							type: 'string',
+							default: '',
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'getDriveOriginCounts',
+			name: 'Get Drive Origin Counts',
+			action: 'Aurentia: how many drive files each app produced (origin, count, last update)',
+			description: 'Aurentia: how many drive files each app produced (origin, count, last update). Without projectId: My Drive and every readable project. With projectId: that drive only ("null" = My Drive).',
+			routeSpec: {"method":"GET","path":"/api/aurentia/drive/origins","queryParams":["projectId"]},
+			properties: [
 				{
 					displayName: 'Additional Fields',
 					name: 'additionalFields',
@@ -378,6 +442,114 @@ export const driveResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'moveDriveItemsToDrive',
+			name: 'Move Drive Items To Drive',
+			action: 'Aurentia: move drive files and folders (with their contents) to ANOTHER drive',
+			description: 'Aurentia: move drive files and folders (with their contents) to ANOTHER drive. projectId is the drive they leave (omit it for My Drive), target_project_id the drive they join (null = My Drive). Needs edit and delete on the items, create on the target. Client spaces are refused. Moving to My Drive makes the items yours and removes the favorites of other people; public links are removed when you cannot publish on the target (`unshared_files` in the result). To move inside the same drive, use update_drive_file or update_drive_folder.',
+			routeSpec: {"method":"POST","path":"/api/aurentia/drive/files/batch","queryParams":["projectId"],"body":{"action":"move_scope"}},
+			properties: [
+				{
+					displayName: 'Target Project ID',
+					name: 'target_project_id',
+					type: 'string',
+					required: true,
+					description: 'Destination project, or null for My Drive',
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'File IDs',
+							name: 'file_ids',
+							type: 'json',
+							description: 'Provide a JSON array',
+							default: '[]',
+						},
+						{
+							displayName: 'Folder IDs',
+							name: 'folder_ids',
+							type: 'json',
+							description: 'Provide a JSON array',
+							default: '[]',
+						},
+						{
+							displayName: 'Project ID',
+							name: 'projectId',
+							type: 'string',
+							description: 'Source drive',
+							default: '',
+						},
+						{
+							displayName: 'Target Folder ID',
+							name: 'target_folder_id',
+							type: 'string',
+							description: 'Destination folder in that drive; omit for its root',
+							default: '',
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'prepareDriveUpload',
+			name: 'Prepare Drive Upload',
+			action: 'Step 1 of sending a LARGE file (over 3 MB) to the Drive: returns `upload_url` + `storage_path`',
+			description: 'Step 1 of sending a LARGE file (over 3 MB) to the Drive: returns `upload_url` + `storage_path`. PUT the raw bytes to `upload_url` (Content-Type = the file type, body = the file), then call `upload_file_to_drive` with `storage_path` (and the same `projectId` / `folder_id`). Local servers do this by themselves when you pass `file_path` to `upload_file_to_drive`. The type must be allowed by the Drive and `size_bytes` must be the real size (≤ 100 MB). The URL expires after 10 minutes and the Content-Type and size must be exactly the announced ones.',
+			routeSpec: {"method":"POST","path":"/api/aurentia/drive/files","queryParams":["projectId"],"body":{"action":"prepare_upload"}},
+			properties: [
+				{
+					displayName: 'Filename',
+					name: 'filename',
+					type: 'string',
+					required: true,
+					description: 'File name WITH extension — it decides the expected type',
+					default: '',
+				},
+				{
+					displayName: 'Size Bytes',
+					name: 'size_bytes',
+					type: 'number',
+					required: true,
+					description: 'Exact size of the file in bytes',
+					default: 0,
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Folder ID',
+							name: 'folder_id',
+							type: 'string',
+							description: 'Destination folder ID (list_drive_folders). Omit for the Drive root.',
+							default: '',
+						},
+						{
+							displayName: 'Mime Type',
+							name: 'mime_type',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Project ID',
+							name: 'projectId',
+							type: 'string',
+							description: 'Project Drive. Omit for the person\'s personal Drive.',
+							default: '',
+						},
+					],
+				}
+			],
+		},
+		{
 			value: 'purgeDriveFile',
 			name: 'Purge Drive File',
 			action: 'Aurentia: PERMANENTLY delete a trashed file (storage + versions + thumbnail)',
@@ -443,6 +615,63 @@ export const driveResource: GeneratedResource = {
 							displayName: 'Project ID',
 							name: 'projectId',
 							type: 'string',
+							default: '',
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'replaceDriveFileContent',
+			name: 'Replace Drive File Content',
+			action: 'Replace the CONTENT of an existing Drive file with a new upload, keeping its ID, name, links and shares',
+			description: 'Replace the CONTENT of an existing Drive file with a new upload, keeping its ID, name, links and shares. Step 1: `prepare_drive_upload` (same `projectId`), PUT the bytes to its `upload_url`; step 2: call this with `staging_path` = the `storage_path` it returned. `expected_updated_at` is the file\'s current `updated_at` from `get_drive_file` — if the file changed since, the server refuses (409) instead of overwriting someone else\'s edit: read it again and ask. The previous content is kept as a version (`list_drive_file_versions`, `restore_drive_file_version`). Same type allowlist, signature check and quota as an upload.',
+			routeSpec: {"method":"PUT","path":"/api/aurentia/drive/files/{file_id}/content","queryParams":["projectId"]},
+			properties: [
+				{
+					displayName: 'File ID',
+					name: 'file_id',
+					type: 'string',
+					required: true,
+					description: 'The file ID for this operation',
+					default: '',
+				},
+				{
+					displayName: 'Staging Path',
+					name: 'staging_path',
+					type: 'string',
+					required: true,
+					description: 'Storage_path returned by prepare_drive_upload, after the PUT',
+					default: '',
+				},
+				{
+					displayName: 'Expected Updated At',
+					name: 'expected_updated_at',
+					type: 'string',
+					required: true,
+					description: 'The file\'s updated_at from get_drive_file (ISO date)',
+					default: '',
+				},
+				{
+					displayName: 'Mime Type',
+					name: 'mime_type',
+					type: 'string',
+					required: true,
+					description: 'Type of the new content, e.g. application/pdf',
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Project ID',
+							name: 'projectId',
+							type: 'string',
+							description: 'Project Drive. Omit for the person\'s personal Drive.',
 							default: '',
 						},
 					],
@@ -582,6 +811,13 @@ export const driveResource: GeneratedResource = {
 					default: {},
 					options: [
 						{
+							displayName: 'AI Generated',
+							name: 'ai_generated',
+							type: 'boolean',
+							description: 'Whether shows "AI-generated" on the file (default true; pass false only for content no AI wrote)',
+							default: false,
+						},
+						{
 							displayName: 'Entity ID',
 							name: 'entity_id',
 							type: 'string',
@@ -618,9 +854,9 @@ export const driveResource: GeneratedResource = {
 		{
 			value: 'searchDrive',
 			name: 'Search Drive',
-			action: 'Aurentia: search the drive by name (trigram, cross-scope) with filters: category (document|spreadsheet|presentation|pdf|image|video|audio|archive), modifiedAfter (ISO), owner (me|others), projectId (null = personal)',
-			description: 'Aurentia: search the drive by name (trigram, cross-scope) with filters: category (document|spreadsheet|presentation|pdf|image|video|audio|archive), modifiedAfter (ISO), owner (me|others), projectId (null = personal)',
-			routeSpec: {"method":"GET","path":"/api/aurentia/drive/search","queryParams":["q","category","modifiedAfter","owner","projectId"]},
+			action: 'Aurentia: search the drive by name (trigram, cross-scope) with filters: category (document|spreadsheet|presentation|pdf|image|video|audio|archive), modifiedAfter (ISO), owner (me|others), origin (the app that produced the file, see get_drive_origin_counts), projectId (null = personal)',
+			description: 'Aurentia: search the drive by name (trigram, cross-scope) with filters: category (document|spreadsheet|presentation|pdf|image|video|audio|archive), modifiedAfter (ISO), owner (me|others), origin (the app that produced the file, see get_drive_origin_counts), projectId (null = personal)',
+			routeSpec: {"method":"GET","path":"/api/aurentia/drive/search","queryParams":["q","category","modifiedAfter","owner","origin","projectId"]},
 			properties: [
 				{
 					displayName: 'Q',
@@ -645,6 +881,12 @@ export const driveResource: GeneratedResource = {
 						{
 							displayName: 'Modified After',
 							name: 'modifiedAfter',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Origin',
+							name: 'origin',
 							type: 'string',
 							default: '',
 						},
@@ -896,8 +1138,8 @@ export const driveResource: GeneratedResource = {
 		{
 			value: 'updateDriveFolder',
 			name: 'Update Drive Folder',
-			action: 'Aurentia: update a folder',
-			description: 'Aurentia: update a folder',
+			action: 'Aurentia: update a folder (name, color, icon, parent) or mark it sensitive',
+			description: 'Aurentia: update a folder (name, color, icon, parent) or mark it sensitive. Files added to a sensitive folder or its sub-folders are encrypted by Aurentia and can never get a public link; on a project drive, changing sensitivity needs the right to manage members. Existing files keep their current encryption.',
 			routeSpec: {"method":"PUT","path":"/api/aurentia/drive/folders/{folder_id}","queryParams":["projectId"]},
 			properties: [
 				{
@@ -922,6 +1164,13 @@ export const driveResource: GeneratedResource = {
 							default: '',
 						},
 						{
+							displayName: 'Icon',
+							name: 'icon',
+							type: 'string',
+							description: 'Sidebar entry ID used as icon, "folder" for a plain folder, null to follow the folder name',
+							default: '',
+						},
+						{
 							displayName: 'Name',
 							name: 'name',
 							type: 'string',
@@ -937,6 +1186,91 @@ export const driveResource: GeneratedResource = {
 							displayName: 'Project ID',
 							name: 'projectId',
 							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Sensitivity',
+							name: 'sensitivity',
+							type: 'options',
+							description: 'Sensitive: new files are encrypted and never shared by public link',
+							default: 'normal',
+							options: [
+								{ name: 'Normal', value: 'normal' },
+								{ name: 'Sensitive', value: 'sensitive' },
+							],
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'uploadFileToDrive',
+			name: 'Upload File To Drive',
+			action: 'Upload ANY file into the person\'s Drive — PDF, Word, Excel, PowerPoint, CSV, text, Markdown, images, audio, video, zip… (the Drive allowlist; executables and scripts are refused)',
+			description: 'Upload ANY file into the person\'s Drive — PDF, Word, Excel, PowerPoint, CSV, text, Markdown, images, audio, video, zip… (the Drive allowlist; executables and scripts are refused). Exactly ONE source: `file_path` (local servers — the file on the person\'s disk), `data_base64` (≤ 3 MB), `URL` (public link), or `storage_path` (after `prepare_drive_upload`, for big files). The type is read from the bytes; storage quota applies. Max 100 MB. `projectId` targets the project Drive, omit it for the personal Drive. `folder_id` files it in a folder. Returns the Drive file (ID, name, size_bytes, mime_type) — then `get_drive_file`, `share_drive_file`, `read_drive_file_content`. For generated content to file under « Généré par Aurentia », prefer `save_generated_to_drive`.',
+			routeSpec: {"method":"POST","path":"/api/aurentia/drive/files","queryParams":["projectId"]},
+			properties: [
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Data Base64',
+							name: 'data_base64',
+							type: 'string',
+							description: 'The file bytes in base64 (a data: URI is accepted). Up to 3 MB of bytes — beyond, use the prepare_* tool and pass storage_path.',
+							default: '',
+						},
+						{
+							displayName: 'File Path',
+							name: 'file_path',
+							type: 'string',
+							description: 'LOCAL servers only (Claude Desktop / Claude Code / Cursor): absolute or ~/ path of a file on the person\'s machine. The local server reads it and sends it for you (base64 or direct upload, whichever fits). A remote server refuses it — then send data_base64, or call the matching prepare_* tool for a big file.',
+							default: '',
+						},
+						{
+							displayName: 'Filename',
+							name: 'filename',
+							type: 'string',
+							description: 'File name with extension, e.g. "devis-acme.pdf". Defaults to the source name.',
+							default: '',
+						},
+						{
+							displayName: 'Folder ID',
+							name: 'folder_id',
+							type: 'string',
+							description: 'Destination folder ID (list_drive_folders). Omit for the Drive root.',
+							default: '',
+						},
+						{
+							displayName: 'Mime Type',
+							name: 'mime_type',
+							type: 'string',
+							description: 'Optional hint. The real type is read from the bytes.',
+							default: '',
+						},
+						{
+							displayName: 'Project ID',
+							name: 'projectId',
+							type: 'string',
+							description: 'Project Drive. Omit for the person\'s personal Drive.',
+							default: '',
+						},
+						{
+							displayName: 'Storage Path',
+							name: 'storage_path',
+							type: 'string',
+							description: 'The storage_path returned by the prepare_* tool, AFTER the bytes were PUT to its upload_url',
+							default: '',
+						},
+						{
+							displayName: 'URL',
+							name: 'url',
+							type: 'string',
+							description: 'A PUBLIC http(s) URL of the file (an attachment link, a shared file, a generation output). Downloaded server-side.',
 							default: '',
 						},
 					],

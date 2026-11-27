@@ -673,6 +673,23 @@ export const siteWebResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'createSiteStatsShareLink',
+			name: 'Create Site Stats Share Link',
+			action: 'Create the read-only link to the website analytics, or return the existing one (the same link until it is revoked)',
+			description: 'Create the read-only link to the website analytics, or return the existing one (the same link until it is revoked). Anyone with the link sees the figures without revenue amounts. Pro and Scale plans only (403 otherwise). Returns shareUrl. To stop sharing, use revoke_site_stats_share_link.',
+			routeSpec: {"method":"POST","path":"/api/aurentia/site-web/analytics/sharing","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'projectId',
+					type: 'string',
+					required: true,
+					description: 'Project UUID (injected from the session when you have one)',
+					default: '',
+				}
+			],
+		},
+		{
 			value: 'createWebEmail',
 			name: 'Create Web Email',
 			action: 'Generate a marketing email for the project\'s website (welcome, newsletter, cart abandonment…)',
@@ -753,6 +770,7 @@ export const siteWebResource: GeneratedResource = {
 							displayName: 'Locale',
 							name: 'locale',
 							type: 'options',
+							description: 'Language of the generated site. Defaults to the account language.',
 							default: 'en',
 							options: [
 								{ name: 'En', value: 'en' },
@@ -1344,6 +1362,23 @@ export const siteWebResource: GeneratedResource = {
 					name: 'website_profile_id',
 					type: 'string',
 					required: true,
+					default: '',
+				}
+			],
+		},
+		{
+			value: 'getSiteStatsSharing',
+			name: 'Get Site Stats Sharing',
+			action: 'Read whether the website analytics have an active read-only share link (and its URL) and whether the caller receives the daily 8 am email recap (turn it on or off with update_site_report)',
+			description: 'Read whether the website analytics have an active read-only share link (and its URL) and whether the caller receives the daily 8 am email recap (turn it on or off with update_site_report). Use it before creating or revoking a link. Does not return any figures: read the analytics themselves with the site analytics tools.',
+			routeSpec: {"method":"GET","path":"/api/aurentia/site-web/analytics/sharing","queryParams":["projectId"]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'projectId',
+					type: 'string',
+					required: true,
+					description: 'Project UUID (injected from the session when you have one)',
 					default: '',
 				}
 			],
@@ -2416,6 +2451,23 @@ export const siteWebResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'revokeSiteStatsShareLink',
+			name: 'Revoke Site Stats Share Link',
+			action: 'Revoke the read-only link to the website analytics: the old URL stops showing anything',
+			description: 'Revoke the read-only link to the website analytics: the old URL stops showing anything. Creating a link again gives a new URL. Does nothing if no link exists.',
+			routeSpec: {"method":"DELETE","path":"/api/aurentia/site-web/analytics/sharing","queryParams":["projectId"]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'projectId',
+					type: 'string',
+					required: true,
+					description: 'Project UUID (injected from the session when you have one)',
+					default: '',
+				}
+			],
+		},
+		{
 			value: 'rollbackWebsiteToVersion',
 			name: 'Rollback Website To Version',
 			action: 'Aurentia: republish a previous version of the site',
@@ -2452,6 +2504,51 @@ export const siteWebResource: GeneratedResource = {
 					type: 'string',
 					required: true,
 					default: '',
+				}
+			],
+		},
+		{
+			value: 'setSiteWeeklyReport',
+			name: 'Set Site Weekly Report',
+			action: 'Turn the daily 8 am email recap of the website analytics on or off for the caller only (not for other members)',
+			description: 'Turn the daily 8 am email recap of the website analytics on or off for the caller only (not for other members). enabled=true subscribes, false unsubscribes. locale picks the email language (fr or en, defaults to the account language). Pro and Scale plans only (403 otherwise); 404 when the project has no site.',
+			routeSpec: {"method":"PATCH","path":"/api/aurentia/site-web/analytics/sharing","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'projectId',
+					type: 'string',
+					required: true,
+					description: 'Project UUID (injected from the session when you have one)',
+					default: '',
+				},
+				{
+					displayName: 'Enabled',
+					name: 'enabled',
+					type: 'boolean',
+					required: true,
+					description: 'Whether true to receive the daily recap, false to stop it',
+					default: false,
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Locale',
+							name: 'locale',
+							type: 'options',
+							description: 'Language of the email. Omit it to use the account language.',
+							default: 'en',
+							options: [
+								{ name: 'En', value: 'en' },
+								{ name: 'Fr', value: 'fr' },
+							],
+						},
+					],
 				}
 			],
 		},

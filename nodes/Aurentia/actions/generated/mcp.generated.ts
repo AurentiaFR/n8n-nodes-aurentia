@@ -6,6 +6,54 @@ export const mcpResource: GeneratedResource = {
 	displayName: 'MCP',
 	operations: [
 		{
+			value: 'prepareMediaUpload',
+			name: 'Prepare Media Upload',
+			action: 'Step 1 of sending a LARGE image or video (over 3 MB): returns `upload_url` + `storage_path`',
+			description: 'Step 1 of sending a LARGE image or video (over 3 MB): returns `upload_url` + `storage_path`. PUT the raw bytes to `upload_url` (header Content-Type = the file type, body = the file — e.g. `curl -X PUT -H \'Content-Type: video/mp4\' --data-binary @clip.mp4 \'&lt;upload_url&gt;\'`), then call `upload_media` with `storage_path` to get the public URL. Local servers do this by themselves when you pass `file_path` to `upload_media`. `size_bytes` must be the real size; images ≤ 20 MB, videos ≤ 200 MB. The URL expires after 2 hours.',
+			routeSpec: {"method":"POST","path":"/api/mcp/media","queryParams":[],"body":{"action":"prepare_upload"}},
+			properties: [
+				{
+					displayName: 'Mime Type',
+					name: 'mime_type',
+					type: 'options',
+					required: true,
+					default: 'image/gif',
+					options: [
+						{ name: 'Image/gif', value: 'image/gif' },
+						{ name: 'Image/jpeg', value: 'image/jpeg' },
+						{ name: 'Image/png', value: 'image/png' },
+						{ name: 'Image/webp', value: 'image/webp' },
+						{ name: 'Video/mp4', value: 'video/mp4' },
+						{ name: 'Video/quicktime', value: 'video/quicktime' },
+						{ name: 'Video/webm', value: 'video/webm' },
+					],
+				},
+				{
+					displayName: 'Size Bytes',
+					name: 'size_bytes',
+					type: 'number',
+					required: true,
+					description: 'Exact size of the file in bytes',
+					default: 0,
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Filename',
+							name: 'filename',
+							type: 'string',
+							default: '',
+						},
+					],
+				}
+			],
+		},
+		{
 			value: 'searchTools',
 			name: 'Search Tools',
 			action: 'Semantically search the MCP tool registry',
@@ -33,6 +81,66 @@ export const mcpResource: GeneratedResource = {
 							type: 'number',
 							description: 'Max results to return (default 10, max 50)',
 							default: 0,
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'uploadMedia',
+			name: 'Upload Media',
+			action: 'Bring an IMAGE or a VIDEO into Aurentia and get back a public, stable URL on Aurentia storage — the URL every media tool accepts (`referenceImageUrls`, `imageUrl`, `logoUrl`, `sourceUrl`, …) and the `storage_path` that `attach_media_to_post` needs',
+			description: 'Bring an IMAGE or a VIDEO into Aurentia and get back a public, stable URL on Aurentia storage — the URL every media tool accepts (`referenceImageUrls`, `imageUrl`, `logoUrl`, `sourceUrl`, …) and the `storage_path` that `attach_media_to_post` needs. Use it whenever the person gives you a picture or a clip (attached in the conversation, on their disk, or at a link) and a tool expects a URL. Exactly ONE source: `file_path` (local servers), `data_base64` (≤ 3 MB), `URL`, or `storage_path` (after `prepare_media_upload`). Formats: JPEG, PNG, GIF, WebP, MP4, MOV, WebM — the type is read from the bytes, never trusted. Limits: 20 MB per image, 200 MB per video. For any OTHER file (PDF, Word, Excel, CSV, zip, audio…) use `upload_file_to_drive`. Free.',
+			routeSpec: {"method":"POST","path":"/api/mcp/media","queryParams":[],"body":{"action":"ingest"}},
+			properties: [
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Data Base64',
+							name: 'data_base64',
+							type: 'string',
+							description: 'The file bytes in base64 (a data: URI is accepted). Up to 3 MB of bytes — beyond, use the prepare_* tool and pass storage_path.',
+							default: '',
+						},
+						{
+							displayName: 'File Path',
+							name: 'file_path',
+							type: 'string',
+							description: 'LOCAL servers only (Claude Desktop / Claude Code / Cursor): absolute or ~/ path of a file on the person\'s machine. The local server reads it and sends it for you (base64 or direct upload, whichever fits). A remote server refuses it — then send data_base64, or call the matching prepare_* tool for a big file.',
+							default: '',
+						},
+						{
+							displayName: 'Filename',
+							name: 'filename',
+							type: 'string',
+							description: 'File name with extension, e.g. "devis-acme.pdf". Defaults to the source name.',
+							default: '',
+						},
+						{
+							displayName: 'Mime Type',
+							name: 'mime_type',
+							type: 'string',
+							description: 'Optional hint. The real type is read from the bytes.',
+							default: '',
+						},
+						{
+							displayName: 'Storage Path',
+							name: 'storage_path',
+							type: 'string',
+							description: 'The storage_path returned by the prepare_* tool, AFTER the bytes were PUT to its upload_url',
+							default: '',
+						},
+						{
+							displayName: 'URL',
+							name: 'url',
+							type: 'string',
+							description: 'A PUBLIC http(s) URL of the file (an attachment link, a shared file, a generation output). Downloaded server-side.',
+							default: '',
 						},
 					],
 				}

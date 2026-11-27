@@ -6,10 +6,229 @@ export const paymentsResource: GeneratedResource = {
 	displayName: 'Payments',
 	operations: [
 		{
+			value: 'calculateStripePeriodReport',
+			name: 'Calculate Stripe Period Report',
+			action: 'Calculate or explicitly resume a read-only Stripe balance-ledger report for a UTC date range',
+			description: 'Calculate or explicitly resume a read-only Stripe balance-ledger report for a UTC date range. Does not charge, refund, or create Finance entries. Work is bounded and resumable; poll get_stripe_period_report until complete. Up to 10 minutes coalescing; resumptions preserve the original period snapshot.',
+			routeSpec: {"method":"POST","path":"/api/aurentia/payments/reports","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'projectId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'From',
+					name: 'from',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'To',
+					name: 'to',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Resume ID',
+							name: 'resumeId',
+							type: 'string',
+							default: '',
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'confirmStripePaymentReconciliation',
+			name: 'Confirm Stripe Payment Reconciliation',
+			action: 'After explicit human confirmation, link this exact Stripe charge to an existing Finance transaction with matching amount/currency',
+			description: 'After explicit human confirmation, link this exact Stripe charge to an existing Finance transaction with matching amount/currency. Never creates or changes revenue, sends money or charges credits. Read candidates first; confirmed must be true.',
+			routeSpec: {"method":"POST","path":"/api/aurentia/payments/reconciliation","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'projectId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Account ID',
+					name: 'accountId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Charge ID',
+					name: 'chargeId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Transaction ID',
+					name: 'transactionId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Basis',
+					name: 'basis',
+					type: 'options',
+					required: true,
+					default: 'gross',
+					options: [
+						{ name: 'Gross', value: 'gross' },
+						{ name: 'Net', value: 'net' },
+					],
+				},
+				{
+					displayName: 'Confirmed',
+					name: 'confirmed',
+					type: 'options',
+					required: true,
+					default: 'true',
+					options: [
+						{ name: 'True', value: 'true' },
+					],
+				}
+			],
+		},
+		{
+			value: 'getStripePaymentReconciliation',
+			name: 'Get Stripe Payment Reconciliation',
+			action: 'Read an explicitly selected connected-account payment and its matching existing paid revenue transactions',
+			description: 'Read an explicitly selected connected-account payment and its matching existing paid revenue transactions. Select gross captured amount or original net after Stripe fees; refunds are separate. Invoice/quote payments can only link to their automatic revenue entry. This read never creates revenue.',
+			routeSpec: {"method":"GET","path":"/api/aurentia/payments/reconciliation","queryParams":["projectId","accountId","chargeId","basis","page"]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'projectId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Account ID',
+					name: 'accountId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Charge ID',
+					name: 'chargeId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Basis',
+							name: 'basis',
+							type: 'options',
+							default: 'gross',
+							options: [
+								{ name: 'Gross', value: 'gross' },
+								{ name: 'Net', value: 'net' },
+							],
+						},
+						{
+							displayName: 'Page',
+							name: 'page',
+							type: 'number',
+							default: 0,
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'getStripePayoutTransactions',
+			name: 'Get Stripe Payout Transactions',
+			action: 'Read one automatic Stripe payout and its paginated settlement transactions',
+			description: 'Read one automatic Stripe payout and its paginated settlement transactions. Manual and instant payouts have no reliable charge attribution; attributable is false. Never treat a payout as new sales income.',
+			routeSpec: {"method":"GET","path":"/api/aurentia/payments/payout-transactions","queryParams":["projectId","payoutId","cursor"]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'projectId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Payout ID',
+					name: 'payoutId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Cursor',
+							name: 'cursor',
+							type: 'string',
+							default: '',
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'getStripePeriodReport',
+			name: 'Get Stripe Period Report',
+			action: 'Read the authorized project Stripe balance-ledger report',
+			description: 'Read the authorized project Stripe balance-ledger report. Totals are separate per currency with actual fees/refunds, adjustments and payouts. Only status complete means the entire frozen period is scanned; partial/failed are incomplete.',
+			routeSpec: {"method":"GET","path":"/api/aurentia/payments/reports","queryParams":["projectId","id"]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'projectId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'ID',
+					name: 'id',
+					type: 'string',
+					required: true,
+					default: '',
+				}
+			],
+		},
+		{
 			value: 'listReceivedPayments',
 			name: 'List Received Payments',
-			action: 'Payments a project received through Aurentia Payments, from its ledger: amount in centimes, currency, kind, date, `stripe_payment_intent_id` (what `refund_project_payment` takes — it is the only source of that ID) and `refunded_cents` already refunded',
-			description: 'Payments a project received through Aurentia Payments, from its ledger: amount in centimes, currency, kind, date, `stripe_payment_intent_id` (what `refund_project_payment` takes — it is the only source of that ID) and `refunded_cents` already refunded. `from`/`to` are ISO dates bounding the period; omit them for everything. For totals and trends use `stripe_sales_analytics`; this is the line-by-line list.',
+			action: 'Payments a project received through Aurentia Payments, from its ledger: amount in centimes, currency, kind, date, `stripe_payment_intent_id` (what `refund_project_payment` takes — it is the only source of that ID) and `refunded_cents`, a protected balance that can include reservations',
+			description: 'Payments a project received through Aurentia Payments, from its ledger: amount in centimes, currency, kind, date, `stripe_payment_intent_id` (what `refund_project_payment` takes — it is the only source of that ID) and `refunded_cents`, a protected balance that can include reservations. Read `refund_state`: only confirmed means the balance is settled; pending or legacy means verification is required, never announce it as money refunded. `total_is_confirmed=false` means the displayed net is not confirmed. Retry an uncertain refund with the SAME requestToken, never a fresh request. `from`/`to` are ISO dates bounding the period; omit them for everything. For totals and trends use `stripe_sales_analytics`; this is the line-by-line list.',
 			routeSpec: {"method":"GET","path":"/api/aurentia/payments/received","queryParams":["projectId","from","to"]},
 			properties: [
 				{
@@ -45,10 +264,96 @@ export const paymentsResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'listStripeCustomerSubscriptions',
+			name: 'List Stripe Customer Subscriptions',
+			action: 'Paginated live customer subscriptions for the project merchant account',
+			description: 'Paginated live customer subscriptions for the project merchant account. Distinguishes annual, paused, cancelled and variable contracts. base_amount_cents is a contractual forecast, never paid revenue; null means not reliably calculable.',
+			routeSpec: {"method":"GET","path":"/api/aurentia/payments/subscriptions","queryParams":["projectId","cursor"]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'projectId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Cursor',
+							name: 'cursor',
+							type: 'string',
+							default: '',
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'listStripePaymentHistory',
+			name: 'List Stripe Payment History',
+			action: 'Paginated live Stripe charges for an explicitly selected project and UTC date range',
+			description: 'Paginated live Stripe charges for an explicitly selected project and UTC date range. Includes all payment states, original and settlement currencies, actual fees/net only when complete. Follow next_cursor; coverage applies to this list, not period totals. Never sum a single page as a period total. Set kind=payouts to list payouts created in the period instead; payouts are transfers, not revenue.',
+			routeSpec: {"method":"GET","path":"/api/aurentia/payments/history","queryParams":["projectId","from","to","cursor","kind"]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'projectId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'From',
+					name: 'from',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'To',
+					name: 'to',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Cursor',
+							name: 'cursor',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Kind',
+							name: 'kind',
+							type: 'options',
+							default: 'payments',
+							options: [
+								{ name: 'Payments', value: 'payments' },
+								{ name: 'Payouts', value: 'payouts' },
+							],
+						},
+					],
+				}
+			],
+		},
+		{
 			value: 'refundProjectPayment',
 			name: 'Refund Project Payment',
 			action: 'Refund a payment the project received through Aurentia Payments — REAL MONEY leaves the person\'s Stripe balance and goes back to their customer',
-			description: 'Refund a payment the project received through Aurentia Payments — REAL MONEY leaves the person\'s Stripe balance and goes back to their customer. `paymentIntentId` is the `stripe_payment_intent_id` of a payment listed by `list_received_payments`; it must belong to this project (anything else is refused). Omit `amountCents` for a full refund of what remains refundable; give it, in centimes, for a partial refund (a second partial refund on the same payment is fine, the total can never exceed the payment). Refunds are irreversible and Stripe fees are not returned. Whether to refund, and how much, is the person\'s commercial decision: state the customer, the amount and the payment date, and get an explicit yes. Owner-only.',
+			description: 'Refund a payment the project received through Aurentia Payments — REAL MONEY leaves the person\'s Stripe balance and goes back to their customer. `paymentIntentId` is the `stripe_payment_intent_id` of a payment listed by `list_received_payments`; it must belong to this project (anything else is refused). Omit `amountCents` for a full refund of what remains refundable; give it, in centimes, for a partial refund (another intentional partial refund requires a new requestToken UUID; keep the same token for every retry of one request, including timeouts). Refunds are irreversible and Stripe fees are not returned. Whether to refund, and how much, is the person\'s commercial decision: state the customer, the amount and the payment date, and get an explicit yes. Owner-only.',
 			routeSpec: {"method":"POST","path":"/api/aurentia/payments/refund","queryParams":[]},
 			properties: [
 				{
@@ -80,6 +385,61 @@ export const paymentsResource: GeneratedResource = {
 							description: 'Partial refund amount in centimes. Omit for a full refund.',
 							default: 0,
 						},
+						{
+							displayName: 'Request Token',
+							name: 'requestToken',
+							type: 'string',
+							description: 'Stable UUID for one authorized refund. Reuse on retry; change only for a new intentional refund. Without a token, equal legacy requests are deduplicated.',
+							typeOptions: { password: true },
+							default: '',
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'removeStripePaymentReconciliation',
+			name: 'Remove Stripe Payment Reconciliation',
+			action: 'After explicit human confirmation, remove only this exact reconciliation link',
+			description: 'After explicit human confirmation, remove only this exact reconciliation link. The existing Finance transaction and Stripe payment remain unchanged.',
+			routeSpec: {"method":"DELETE","path":"/api/aurentia/payments/reconciliation","queryParams":["projectId","accountId","chargeId","linkId","confirmed"]},
+			properties: [
+				{
+					displayName: 'Project ID',
+					name: 'projectId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Account ID',
+					name: 'accountId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Charge ID',
+					name: 'chargeId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Link ID',
+					name: 'linkId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Confirmed',
+					name: 'confirmed',
+					type: 'options',
+					required: true,
+					default: 'true',
+					options: [
+						{ name: 'True', value: 'true' },
 					],
 				}
 			],

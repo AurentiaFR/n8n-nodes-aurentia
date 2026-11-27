@@ -404,28 +404,11 @@ export const integrationsResource: GeneratedResource = {
 		{
 			value: 'disconnectMicrosoftOutlook',
 			name: 'Disconnect Microsoft Outlook',
-			action: 'Disconnect Microsoft Outlook: revokes the Microsoft token and purges BOTH connections the OAuth created — the Outlook calendar (synced events) and the Outlook mailbox (cached emails)',
-			description: 'Disconnect Microsoft Outlook: revokes the Microsoft token and purges BOTH connections the OAuth created — the Outlook calendar (synced events) and the Outlook mailbox (cached emails). Prefer this over anything else for Outlook; the Microsoft calendar-only link has its own `disconnect_microsoft_calendar`.',
+			action: 'Disconnect Microsoft Outlook: erases the Microsoft tokens and purges BOTH connections the OAuth created — the Outlook calendar (synced events) and the Outlook mailbox (cached emails)',
+			description: 'Disconnect Microsoft Outlook: erases the Microsoft tokens and purges BOTH connections the OAuth created — the Outlook calendar (synced events) and the Outlook mailbox (cached emails). Prefer this over anything else for Outlook; the Microsoft calendar-only link has its own `disconnect_microsoft_calendar`.',
 			routeSpec: {"method":"DELETE","path":"/api/integrations/microsoft-outlook/disconnect","queryParams":[]},
 			properties: [
 
-			],
-		},
-		{
-			value: 'disconnectTelegramBot',
-			name: 'Disconnect Telegram Bot',
-			action: 'Disconnect one of the person\'s OWN Telegram bots from Aurentia (the bots they registered with a BotFather token to receive their inbox/notifications) — the bot stops relaying immediately',
-			description: 'Disconnect one of the person\'s OWN Telegram bots from Aurentia (the bots they registered with a BotFather token to receive their inbox/notifications) — the bot stops relaying immediately. `botId` from `list_telegram_bots`. Not the same thing as the Aurentia community Telegram link (`link_telegram`). Reconnecting means pasting the bot token again in the app.',
-			routeSpec: {"method":"DELETE","path":"/api/aurentia/integrations/telegram-bots/{botId}","queryParams":[]},
-			properties: [
-				{
-					displayName: 'Bot ID',
-					name: 'botId',
-					type: 'string',
-					required: true,
-					description: 'Bot ID, from list_telegram_bots',
-					default: '',
-				}
 			],
 		},
 		{
@@ -621,8 +604,8 @@ export const integrationsResource: GeneratedResource = {
 		{
 			value: 'listIntegrationActions',
 			name: 'List Integration Actions',
-			action: 'Discover the callable actions of a connected integration (Airtable, Notion, Slack, HubSpot, Pipedrive, Gmail…)',
-			description: 'Discover the callable actions of a connected integration (Airtable, Notion, Slack, HubSpot, Pipedrive, Gmail…). Call this BEFORE execute_integration_action to find the exact action name + arguments. Omit `toolkit` to list the user\'s connected integrations first. Example: toolkit="airtable" → AIRTABLE_LIST_RECORDS, AIRTABLE_CREATE_RECORD, … Use `search` (e.g. "record", "lead") to narrow a long list; pass nextOffset as offset to continue. If disconnected, show the returned connection request.',
+			action: 'Discover the callable actions of a connected integration (Airtable, Notion, Slack, HubSpot, Pipedrive…)',
+			description: 'Discover the callable actions of a connected integration (Airtable, Notion, Slack, HubSpot, Pipedrive…). To find information across tools, use search_connected_tools instead. Call this BEFORE execute_integration_action to find the exact action name + arguments. Omit `toolkit` to list the user\'s connected integrations first. Example: toolkit="airtable" → AIRTABLE_LIST_RECORDS, AIRTABLE_CREATE_RECORD, … Use `search` (e.g. "record", "lead") to narrow a long list; pass nextOffset as offset to continue. If disconnected, show the returned connection request.',
 			routeSpec: {"method":"GET","path":"/api/integrations/actions","queryParams":["toolkit","search","offset"]},
 			properties: [
 				{
@@ -747,16 +730,6 @@ export const integrationsResource: GeneratedResource = {
 			],
 		},
 		{
-			value: 'listTelegramBots',
-			name: 'List Telegram Bots',
-			action: 'The person\'s own connected Telegram bots with their `botId` — needed by `disconnect_telegram_bot`',
-			description: 'The person\'s own connected Telegram bots with their `botId` — needed by `disconnect_telegram_bot`',
-			routeSpec: {"method":"GET","path":"/api/aurentia/integrations/telegram-bots","queryParams":[]},
-			properties: [
-
-			],
-		},
-		{
 			value: 'listZoomMeetings',
 			name: 'List Zoom Meetings',
 			action: 'The person\'s Zoom meetings (`type`: upcoming (default), scheduled, live) with their numeric `meetingId` and join URL — what `update_zoom_meeting` / `delete_zoom_meeting` need',
@@ -836,6 +809,46 @@ export const integrationsResource: GeneratedResource = {
 							name: 'removeLabelIds',
 							type: 'json',
 							description: 'Provide a JSON array',
+							default: '[]',
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'searchConnectedTools',
+			name: 'Search Connected Tools',
+			action: 'Search ALL the user\'s connected tools at once (Google Drive, Notion, HubSpot, Outlook, Slack…) for files, emails, pages, records, messages',
+			description: 'Search ALL the user\'s connected tools at once (Google Drive, Notion, HubSpot, Outlook, Slack…) for files, emails, pages, records, messages. Call it first, alongside search_knowledge, whenever the answer may live outside Aurentia. Read-only. Returns results by source with links, plus unconnected tools to offer.',
+			routeSpec: {"method":"POST","path":"/api/integrations/search","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Query',
+					name: 'query',
+					type: 'string',
+					required: true,
+					description: 'What to find',
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Limit Per Source',
+							name: 'limitPerSource',
+							type: 'number',
+							description: 'Results per source, default 5',
+							default: 0,
+						},
+						{
+							displayName: 'Sources',
+							name: 'sources',
+							type: 'json',
+							description: 'Optional source slugs to restrict. (provide a JSON array).',
 							default: '[]',
 						},
 					],

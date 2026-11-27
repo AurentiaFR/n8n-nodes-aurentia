@@ -49,6 +49,8 @@ Seven hand-built resources with the richest UX (searchable resource pickers, "Si
 - **Social Post** — Create, Get, Get Many, Update, Delete, Schedule, Publish
 - **Task** (Kanban) — Create, Get, Get Many, Update, Delete
 
+Delete operations and Project Archive need a human approval: Aurentia refuses them from n8n (403, nothing is executed). Do them in the Aurentia app.
+
 ### Full Aurentia coverage
 
 Beyond the curated core, the node exposes **the Aurentia tool registry** used by its AI agents and bots. These operations are generated from Aurentia's internal tool registry, so rebuilding and publishing a release synchronizes its catalog with the product. Registry coverage is checked by `npm run coverage:audit`; it is not a claim that every operation has been tested against a live account. Available domains include:

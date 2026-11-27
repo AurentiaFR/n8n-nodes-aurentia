@@ -427,8 +427,8 @@ export const playbooksResource: GeneratedResource = {
 		{
 			value: 'testMySkill',
 			name: 'Test My Skill',
-			action: 'Run a DSL skill in TEST mode: the SAME engine as a real run, but no credits are charged',
-			description: 'Run a DSL skill in TEST mode: the SAME engine as a real run, but no credits are charged. WARNING — « test » does not mean « dry run »: the `tool_call` steps really execute. A skill that sends an email sends it; a skill that creates a contact creates it. Keep it for read-only or generation skills, or tell the person exactly what the test is about to do before calling. `inputs` follows the skill\'s `inputs_schema`; `agentId` is the collaborator to run as (defaults to the orchestrator). Return the output and any step errors.',
+			action: 'Run a DSL skill in TEST mode: the SAME engine as a real run, billed like one (credits reserved up front, settled on the steps that ran)',
+			description: 'Run a DSL skill in TEST mode: the SAME engine as a real run, billed like one (credits reserved up front, settled on the steps that ran). WARNING — « test » does not mean « dry run »: the `tool_call` steps really execute. A skill that sends an email sends it; a skill that creates a contact creates it. Keep it for read-only or generation skills, or tell the person exactly what the test is about to do before calling. `inputs` follows the skill\'s `inputs_schema`; `agentId` is the collaborator to run as (defaults to the orchestrator). Return the output and any step errors.',
 			routeSpec: {"method":"POST","path":"/api/playbooks/{id}/test","queryParams":[]},
 			properties: [
 				{

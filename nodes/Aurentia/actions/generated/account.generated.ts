@@ -49,7 +49,7 @@ export const accountResource: GeneratedResource = {
 			value: 'changePlan',
 			name: 'Change Plan',
 			action: 'Change the Aurentia plan or billing cycle',
-			description: 'Change the Aurentia plan or billing cycle. An UPGRADE bills the prorated difference IMMEDIATELY on the card on file; a DOWNGRADE is scheduled for period end with no refund. Only after `preview_plan_change` was shown to the person and they said yes. Refused for an account whose email is not verified. `plan` ∈ starter|pro|scale, `billingCycle` ∈ monthly|yearly.',
+			description: 'Change the Aurentia plan or billing cycle. An UPGRADE bills the prorated difference IMMEDIATELY on the card on file; a DOWNGRADE is scheduled for period end with no refund. Only after `preview_plan_change` was shown to the person and they said yes. Refused for an account whose email is not verified. An immediate charge is also refused with `withdrawal_required` until the person has explicitly asked for the service to start right away and waived their 14-day right of withdrawal: ask them, then send `withdrawalConsent: true`. Never send it on their behalf without that answer. `plan` ∈ starter|pro|scale, `billingCycle` ∈ monthly|yearly.',
 			routeSpec: {"method":"POST","path":"/api/account/subscription/change-plan","queryParams":[]},
 			properties: [
 				{
@@ -73,6 +73,25 @@ export const accountResource: GeneratedResource = {
 					options: [
 						{ name: 'Monthly', value: 'monthly' },
 						{ name: 'Yearly', value: 'yearly' },
+					],
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Withdrawal Consent',
+							name: 'withdrawalConsent',
+							type: 'options',
+							description: 'The person explicitly waived their 14-day right of withdrawal for this immediate charge',
+							default: 'true',
+							options: [
+								{ name: 'True', value: 'true' },
+							],
+						},
 					],
 				}
 			],
@@ -194,8 +213,8 @@ export const accountResource: GeneratedResource = {
 		{
 			value: 'disconnectMicrosoftCalendar',
 			name: 'Disconnect Microsoft Calendar',
-			action: 'Disconnect the Microsoft CALENDAR integration (the standalone Microsoft 365 calendar link, `microsoft_calendar`): revokes the OAuth token and removes the integration row',
-			description: 'Disconnect the Microsoft CALENDAR integration (the standalone Microsoft 365 calendar link, `microsoft_calendar`): revokes the OAuth token and removes the integration row. `integration` MUST be `calendar` — this route defaults to Outlook when the parameter is missing, and its Outlook branch leaves the synced mailbox and calendar behind; for Outlook use `disconnect_microsoft_outlook`, which purges everything. Definitive: the person has to re-authorise Microsoft to reconnect.',
+			action: 'Disconnect the Microsoft CALENDAR integration (the standalone Microsoft 365 calendar link, `microsoft_calendar`): erases the OAuth tokens and removes the integration row',
+			description: 'Disconnect the Microsoft CALENDAR integration (the standalone Microsoft 365 calendar link, `microsoft_calendar`): erases the OAuth tokens and removes the integration row. `integration` MUST be `calendar` — this route defaults to Outlook when the parameter is missing, and its Outlook branch leaves the synced mailbox and calendar behind; for Outlook use `disconnect_microsoft_outlook`, which purges everything. Definitive: the person has to re-authorise Microsoft to reconnect.',
 			routeSpec: {"method":"DELETE","path":"/api/account/integrations/microsoft","queryParams":["integration"]},
 			properties: [
 				{
@@ -301,6 +320,16 @@ export const accountResource: GeneratedResource = {
 						},
 					],
 				}
+			],
+		},
+		{
+			value: 'getApiUsage',
+			name: 'Get API Usage',
+			action: 'This month\'s external API call quota (n8n node + MCP clients, one shared counter): `usage.used`, `usage.limit` (Starter 500, Pro 2 000, Scale 10 000; 0 = plan without access; null = no cap), `usage.remaining`, `usage.resetsAt` (1st of next month, UTC), plus `has_key`',
+			description: 'This month\'s external API call quota (n8n node + MCP clients, one shared counter): `usage.used`, `usage.limit` (Starter 500, Pro 2 000, Scale 10 000; 0 = plan without access; null = no cap), `usage.remaining`, `usage.resetsAt` (1st of next month, UTC), plus `has_key`. Read-only, consumes nothing. `usage: null` means the counter is temporarily unreadable: say so, never answer 0.',
+			routeSpec: {"method":"GET","path":"/api/account/mcp-key","queryParams":[]},
+			properties: [
+
 			],
 		},
 		{

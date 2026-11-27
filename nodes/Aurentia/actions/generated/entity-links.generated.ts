@@ -8,8 +8,8 @@ export const entityLinksResource: GeneratedResource = {
 		{
 			value: 'linkEntities',
 			name: 'Link Entities',
-			action: 'Create a semantic link between two things of the workspace so each shows the other in its « Éléments liés » panel and the AI sees them together: types among `decision`, `task`, `note`, `module`, `deal`, `contact`, `drive_file`, IDs as uuids from their own list tools',
-			description: 'Create a semantic link between two things of the workspace so each shows the other in its « Éléments liés » panel and the AI sees them together: types among `decision`, `task`, `note`, `module`, `deal`, `contact`, `drive_file`, IDs as uuids from their own list tools. Idempotent — linking the same pair twice returns the existing edge. Optional `relation` (≤ 60 chars, e.g. "depends_on", "source") labels the edge. Both entities must be accessible to the caller (404 otherwise). Do not pass `agencyId` on Aurentia.',
+			action: 'Create a semantic link between two things of the same project so each shows the other in its « Éléments liés » panel and the AI sees them together: types among `decision`, `task`, `note`, `deal`, `contact`, `drive_file`, `social_post`, IDs as uuids from their own list tools',
+			description: 'Create a semantic link between two things of the same project so each shows the other in its « Éléments liés » panel and the AI sees them together: types among `decision`, `task`, `note`, `deal`, `contact`, `drive_file`, `social_post`, IDs as uuids from their own list tools. Idempotent — linking the same pair twice returns the existing edge. Optional `relation` (≤ 60 chars, e.g. "depends_on", "source") labels the edge. Both entities must belong to the same project (404 otherwise) and be within the caller\'s scope (403 « Demande à un admin » otherwise); `module` cannot be linked.',
 			routeSpec: {"method":"POST","path":"/api/entity-links","queryParams":[]},
 			properties: [
 				{
@@ -83,8 +83,8 @@ export const entityLinksResource: GeneratedResource = {
 		{
 			value: 'listEntityLinks',
 			name: 'List Entity Links',
-			action: 'Everything linked to one entity (both directions), each edge with its `ID` — what `unlink_entities` needs — and the resolved label/status of the other end',
-			description: 'Everything linked to one entity (both directions), each edge with its `ID` — what `unlink_entities` needs — and the resolved label/status of the other end. `entityType` among decision, task, note, module, deal, contact, drive_file.',
+			action: 'Everything linked to one entity of the project (both directions), each edge with its `ID` — what `unlink_entities` needs — and the label of the other end',
+			description: 'Everything linked to one entity of the project (both directions), each edge with its `ID` — what `unlink_entities` needs — and the label of the other end. Only the ends you can see are listed. `entityType` among decision, task, note, deal, contact, drive_file, social_post (`module` has no linkable object and answers 404).',
 			routeSpec: {"method":"GET","path":"/api/entity-links","queryParams":["entityType","entityId"]},
 			properties: [
 				{
@@ -117,7 +117,7 @@ export const entityLinksResource: GeneratedResource = {
 			value: 'unlinkEntities',
 			name: 'Unlink Entities',
 			action: 'Remove one semantic link by its edge ID (from `list_entity_links` on either end)',
-			description: 'Remove one semantic link by its edge ID (from `list_entity_links` on either end). Only the link disappears — neither entity is touched. Do not pass `agencyId` on Aurentia.',
+			description: 'Remove one semantic link by its edge ID (from `list_entity_links` on either end). Only the link disappears — neither entity is touched. You must see both ends (404 otherwise).',
 			routeSpec: {"method":"DELETE","path":"/api/entity-links","queryParams":["id"]},
 			properties: [
 				{

@@ -284,7 +284,7 @@ export const formsResource: GeneratedResource = {
 			name: 'Get Forms Overview',
 			action: 'Aggregated analytics across ALL of the caller\'s accessible forms: total responses, completion rate, median + p90 completion time, forms comparison (velocity vs quality), channel attribution (source → started/completed), status breakdown, payment completion',
 			description: 'Aggregated analytics across ALL of the caller\'s accessible forms: total responses, completion rate, median + p90 completion time, forms comparison (velocity vs quality), channel attribution (source → started/completed), status breakdown, payment completion. Rates are null under 10 observations — never a silently-rounded 0.',
-			routeSpec: {"method":"GET","path":"/api/forms/analytics","queryParams":["period","customStart","customEnd"]},
+			routeSpec: {"method":"GET","path":"/api/forms/analytics","queryParams":["project_id:projectId","period","customStart","customEnd"]},
 			properties: [
 				{
 					displayName: 'Additional Fields',
@@ -321,6 +321,13 @@ export const formsResource: GeneratedResource = {
 								{ name: 'YTD', value: 'YTD' },
 							],
 						},
+						{
+							displayName: 'Project ID',
+							name: 'project_id',
+							type: 'string',
+							description: 'Project UUID. Without it, nothing is returned (each project is kept apart).',
+							default: '',
+						},
 					],
 				}
 			],
@@ -330,9 +337,24 @@ export const formsResource: GeneratedResource = {
 			name: 'Get Forms Recommendations',
 			action: 'Deterministic, rule-based recommendations over the caller\'s forms: which forms perform best and why, which field drives abandonment, which acquisition channel converts vs wastes traffic, silent forms, forgotten drafts, over-long forms, suspected spam',
 			description: 'Deterministic, rule-based recommendations over the caller\'s forms: which forms perform best and why, which field drives abandonment, which acquisition channel converts vs wastes traffic, silent forms, forgotten drafts, over-long forms, suspected spam. FREE — pure algorithm, NO model call and NO credits. Every rule has a sample-size floor and stays silent below it, so an empty list means \'not enough data yet\', never \'nothing to improve\'. Each item carries ID, severity (info | warning | success), title and body.',
-			routeSpec: {"method":"GET","path":"/api/forms/recommendations","queryParams":[]},
+			routeSpec: {"method":"GET","path":"/api/forms/recommendations","queryParams":["project_id:projectId"]},
 			properties: [
-
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Project ID',
+							name: 'project_id',
+							type: 'string',
+							description: 'Project UUID. Without it, nothing is returned (each project is kept apart).',
+							default: '',
+						},
+					],
+				}
 			],
 		},
 		{
@@ -340,7 +362,7 @@ export const formsResource: GeneratedResource = {
 			name: 'List All Form Responses',
 			action: 'List responses across ALL of the caller\'s accessible forms, newest first — the cross-form inbox, distinct from `get_form_responses` which is scoped to a single form',
 			description: 'List responses across ALL of the caller\'s accessible forms, newest first — the cross-form inbox, distinct from `get_form_responses` which is scoped to a single form. Filter by formId, status, date range or free-text search; paginate with page/limit (limit caps at 100). Returns raw respondent answers, so treat the payload as PII.',
-			routeSpec: {"method":"GET","path":"/api/forms/responses","queryParams":["formId","status","dateFrom","dateTo","search","page","limit"]},
+			routeSpec: {"method":"GET","path":"/api/forms/responses","queryParams":["project_id:projectId","formId","status","dateFrom","dateTo","search","page","limit"]},
 			properties: [
 				{
 					displayName: 'Additional Fields',
@@ -383,6 +405,13 @@ export const formsResource: GeneratedResource = {
 							name: 'page',
 							type: 'number',
 							default: 0,
+						},
+						{
+							displayName: 'Project ID',
+							name: 'project_id',
+							type: 'string',
+							description: 'Project UUID. Without it, nothing is returned (each project is kept apart).',
+							default: '',
 						},
 						{
 							displayName: 'Search',
@@ -456,7 +485,7 @@ export const formsResource: GeneratedResource = {
 			name: 'List Forms',
 			action: 'List the caller\'s forms (Typeform/Tally-style builder)',
 			description: 'List the caller\'s forms (Typeform/Tally-style builder). Returns title, slug, status, response count, completion rate. Filter by status, folder, or title search.',
-			routeSpec: {"method":"GET","path":"/api/forms","queryParams":["status","folder_id:folderId","search"]},
+			routeSpec: {"method":"GET","path":"/api/forms","queryParams":["project_id:projectId","status","folder_id:folderId","search"]},
 			properties: [
 				{
 					displayName: 'Additional Fields',
@@ -469,6 +498,13 @@ export const formsResource: GeneratedResource = {
 							displayName: 'Folder ID',
 							name: 'folder_id',
 							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Project ID',
+							name: 'project_id',
+							type: 'string',
+							description: 'Project UUID. Without it, nothing is returned (each project is kept apart).',
 							default: '',
 						},
 						{

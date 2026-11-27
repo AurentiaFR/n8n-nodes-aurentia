@@ -50,6 +50,22 @@ export const clipsResource: GeneratedResource = {
 					type: 'string',
 					required: true,
 					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Max Credits',
+							name: 'maxCredits',
+							type: 'number',
+							description: 'Maximum source import credits accepted after estimate_clip_source_url. Never increase this ceiling without approval.',
+							default: 0,
+						},
+					],
 				}
 			],
 		},
@@ -133,6 +149,22 @@ export const clipsResource: GeneratedResource = {
 					required: true,
 					description: 'Current revision from get_video_editing_session or list_video_editing_profiles. Never invent it.',
 					default: 0,
+				}
+			],
+		},
+		{
+			value: 'estimateClipSourceUrl',
+			name: 'Estimate Clip Source URL',
+			action: 'Read public video duration and estimated source-import credits without importing, transcribing or charging',
+			description: 'Read public video duration and estimated source-import credits without importing, transcribing or charging. Present the quote before importing; pass estimatedCredits as maxCredits to the import. Private, live, unmeasurable or over-4h videos are refused.',
+			routeSpec: {"method":"POST","path":"/api/aurentia/clips/sources","queryParams":[],"body":{"action":"estimate_url"}},
+			properties: [
+				{
+					displayName: 'Source URL',
+					name: 'sourceUrl',
+					type: 'string',
+					required: true,
+					default: '',
 				}
 			],
 		},
@@ -257,7 +289,7 @@ export const clipsResource: GeneratedResource = {
 			value: 'importClipSourceFromUrl',
 			name: 'Import Clip Source From URL',
 			action: 'Import a PUBLIC video by URL as a new Clips source — YouTube, Vimeo, Loom, Google Drive share links or a direct MP4 URL',
-			description: 'Import a PUBLIC video by URL as a new Clips source — YouTube, Vimeo, Loom, Google Drive share links or a direct MP4 URL. The file is fetched in the background (a container that can run up to ~25 minutes on a long video); the source comes back at once with status `uploading` and moves to `transcribing` → `ready` on its own — poll `list_clip_sources`. CREDITS: 1 per minute of ACTUAL video duration, charged once the file is in (not on this call), so a 40-minute talk costs 40 credits before a single clip exists — say so, and get a yes, before importing anything long. `title` is the name shown in the library (1-200). Private or login-only videos fail after the fetch, not here. Uploading a file from the person\'s disk is not possible from here: that goes through the app\'s upload dialog. Then `generate_clips_from_video` detects the moments, and `render_clips` produces the videos.',
+			description: 'Import a PUBLIC video by URL as a new Clips source — YouTube, Vimeo, Loom, Google Drive share links or a direct MP4 URL. The file is fetched in the background (a container that can run up to ~25 minutes on a long video); the source comes back at once with status `uploading` and moves to `transcribing` → `ready` on its own — poll `list_clip_sources`. CREDITS: 1 per minute of ACTUAL video duration, charged once the file is in (not on this call), so a 40-minute talk costs 40 credits before a single clip exists — say so, and get a yes, before importing anything long. `title` is the name shown in the library (1-200). Call estimate_clip_source_url first and pass its accepted estimatedCredits as maxCredits to prevent a higher charge. Private or login-only videos fail after the fetch, not here. Uploading a file from the person\'s disk is not possible from here: that goes through the app\'s upload dialog. Then `generate_clips_from_video` detects the moments, and `render_clips` produces the videos.',
 			routeSpec: {"method":"POST","path":"/api/aurentia/clips/sources","queryParams":[],"body":{"action":"import_url"}},
 			properties: [
 				{
@@ -275,6 +307,22 @@ export const clipsResource: GeneratedResource = {
 					required: true,
 					description: 'Public YouTube / Vimeo / Loom / Drive / MP4 URL',
 					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Max Credits',
+							name: 'maxCredits',
+							type: 'number',
+							description: 'Accepted source import ceiling from estimate_clip_source_url',
+							default: 0,
+						},
+					],
 				}
 			],
 		},
@@ -282,7 +330,7 @@ export const clipsResource: GeneratedResource = {
 			value: 'importVideoEditingSource',
 			name: 'Import Video Editing Source',
 			action: 'Import a public YouTube, Vimeo, Loom, Drive or MP4 URL for interactive video editing',
-			description: 'Import a public YouTube, Vimeo, Loom, Drive or MP4 URL for interactive video editing. Analyze and transcribe only; no generic clips are rendered. Then call start_video_editing_session with the creative brief and selected style. In autonomous mode, continue without intermediate creative questions. Import is billed by actual source duration.',
+			description: 'Import a public YouTube, Vimeo, Loom, Drive or MP4 URL for interactive video editing. Analyze and transcribe only; no generic clips are rendered. Then call start_video_editing_session with the creative brief and selected style. In autonomous mode, continue without intermediate creative questions. Call estimate_clip_source_url first, present its quote, and pass the accepted maxCredits. Import is billed by actual source duration without exceeding that ceiling.',
 			routeSpec: {"method":"POST","path":"/api/aurentia/clips/sources","queryParams":[],"body":{"action":"import_url","renderClips":false,"transcribeOnly":true}},
 			properties: [
 				{
@@ -306,6 +354,13 @@ export const clipsResource: GeneratedResource = {
 					placeholder: 'Add Field',
 					default: {},
 					options: [
+						{
+							displayName: 'Max Credits',
+							name: 'maxCredits',
+							type: 'number',
+							description: 'Maximum source import credits accepted after estimate_clip_source_url. Never increase this ceiling without approval.',
+							default: 0,
+						},
 						{
 							displayName: 'Project ID',
 							name: 'projectId',

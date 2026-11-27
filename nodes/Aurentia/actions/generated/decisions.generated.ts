@@ -243,7 +243,7 @@ export const decisionsResource: GeneratedResource = {
 							displayName: 'Project ID',
 							name: 'projectId',
 							type: 'string',
-							description: 'Filter by project ID. Omit for every project.',
+							description: 'Filter by project ID (returns that project\'s decisions plus the user\'s personal ones). Omit for the user\'s personal decisions only — decisions not attached to any project.',
 							default: '',
 						},
 						{

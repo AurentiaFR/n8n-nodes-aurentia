@@ -123,6 +123,15 @@ export async function executeGenerated(
 				{ itemIndex: i },
 			);
 		}
+		// Un paramètre = UN segment opaque : `.`/`..` (même encodés) replieraient
+		// l'appel sur une autre route de l'API (audit sécurité 2026-10-19).
+		if (isDotSegment(String(value))) {
+			throw new NodeOperationError(
+				this.getNode(),
+				`Invalid value for path parameter "${name}"`,
+				{ itemIndex: i },
+			);
+		}
 		path = path.split(`{${name}}`).join(encodeURIComponent(String(value)));
 	}
 
@@ -166,4 +175,21 @@ export async function executeGenerated(
 	}
 
 	return aurentiaApiRequest.call(this, routeSpec.method, path, body, qs);
+}
+
+/** Vrai si la valeur, décodée jusqu'au point fixe, vaut `.` ou `..`. */
+function isDotSegment(raw: string): boolean {
+	let current = raw;
+	for (let i = 0; i < 4; i++) {
+		if (/^\s*\.{1,2}\s*$/.test(current)) return true;
+		let next: string;
+		try {
+			next = decodeURIComponent(current);
+		} catch {
+			return false;
+		}
+		if (next === current) return false;
+		current = next;
+	}
+	return /^\s*\.{1,2}\s*$/.test(current);
 }

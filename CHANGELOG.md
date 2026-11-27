@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **Server change (no new package needed):** actions that always need a human approval, including every Delete operation and Project Archive, now return a 403 from n8n and are not executed. Do them in the Aurentia app. Reads, creates, updates, Schedule, Publish and triggers are unchanged.
+- The node needs the Pro plan or above.
+- The 403 error now mentions the approval case.
+
+## 0.6.0 — 2026-10-21
+
+- Synchronize generated actions with the application: 90 generated resources and 1,750 operations, including Watch competitor hiring and the updated module autofill guidance.
+- No existing action identifier is removed.
+- **Migration:** Upload Brand Asset no longer offers the `avatar` and `cover` asset types, which the API stopped accepting. Workflows that used them must pick another asset type.
+
 ## 0.5.0 — 2026-10-08
 
 - Synchronize generated actions with the application, including quote decisions, observed competitor/client matches, the shareable score card and versioned forecast horizon changes.

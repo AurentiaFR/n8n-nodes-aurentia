@@ -384,6 +384,88 @@ export const notesResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'exportDocument',
+			name: 'Export Document',
+			action: 'Freeze an independent export of the authorized confirmed Notes revision as Markdown, HTML, Word or PDF',
+			description: 'Freeze an independent export of the authorized confirmed Notes revision as Markdown, HTML, Word or PDF. No AI call or live Google synchronization. Use a stable operationId UUID to recover the same snapshot after an uncertain response. Returns a 10-minute actor-scoped download link requiring the same authenticated account; content is never returned as base64 to the model. Display warnings and the frozen revision, and do not claim that later edits are included.',
+			routeSpec: {"method":"POST","path":"/api/notes/collaboration/document-export","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Note ID',
+					name: 'noteId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Operation ID',
+					name: 'operationId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Format',
+					name: 'format',
+					type: 'options',
+					required: true,
+					default: 'docx',
+					options: [
+						{ name: 'Docx', value: 'docx' },
+						{ name: 'HTML', value: 'html' },
+						{ name: 'Md', value: 'md' },
+						{ name: 'PDF', value: 'pdf' },
+					],
+				}
+			],
+		},
+		{
+			value: 'getDocument',
+			name: 'Get Document',
+			action: 'Read an authorized living Notes document in pages of blocks',
+			description: 'Read an authorized living Notes document in pages of blocks. Follow hasMore/nextBlockId; never assume an omitted page is empty. Use includeStructure:true and a small limit to inspect complete Plate blocks before a rich edit. Returns stable block IDs, complete semantic SHA fingerprints, current confirmed revision and an openUrl. Source references do not grant access to their business data. Never use update_note to replace the body of a live document.',
+			routeSpec: {"method":"POST","path":"/api/notes/collaboration/document-read","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Note ID',
+					name: 'noteId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'After Block ID',
+							name: 'afterBlockId',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Include Structure',
+							name: 'includeStructure',
+							type: 'boolean',
+							description: 'Whether to enable include structure',
+							default: false,
+						},
+						{
+							displayName: 'Limit',
+							name: 'limit',
+							type: 'number',
+							description: 'Max number of results to return',
+							typeOptions: { minValue: 1 },
+							default: 50,
+						},
+					],
+				}
+			],
+		},
+		{
 			value: 'getNote',
 			name: 'Get Note',
 			action: 'Note/page content',
@@ -404,8 +486,25 @@ export const notesResource: GeneratedResource = {
 			value: 'getNoteJsonb',
 			name: 'Get Note Jsonb',
 			action: 'Get a note as a Slate document (rich-text)',
-			description: 'Get a note as a Slate document (rich-text). Legacy notes may still return a Tiptap object — discriminate with Array.isArray. User URL: /notes/{ID}.',
+			description: 'Get a note as a Slate document (rich-text). Legacy notes may still return a Tiptap object — discriminate with Array.isArray. User URL: /notes?note={ID}.',
 			routeSpec: {"method":"GET","path":"/api/aurentia/notes/{id}/jsonb","queryParams":[]},
+			properties: [
+				{
+					displayName: 'ID',
+					name: 'id',
+					type: 'string',
+					required: true,
+					description: 'The ID for this operation',
+					default: '',
+				}
+			],
+		},
+		{
+			value: 'getNoteShareLink',
+			name: 'Get Note Share Link',
+			action: 'Retrieve the existing public link of a note or brand charter without publishing or rotating it',
+			description: 'Retrieve the existing public link of a note or brand charter without publishing or rotating it. Requires publication authority. Returns { shareToken, allowBrandDownloads }; token is null if not published or a legacy hash-only link has no recoverable copy.',
+			routeSpec: {"method":"GET","path":"/api/notes/{id}/publish","queryParams":[]},
 			properties: [
 				{
 					displayName: 'ID',
@@ -458,6 +557,22 @@ export const notesResource: GeneratedResource = {
 					options: [
 						{ name: 'Brand Charter', value: 'brand_charter' },
 					],
+				}
+			],
+		},
+		{
+			value: 'listDocumentProposals',
+			name: 'List Document Proposals',
+			action: 'Read the current actor private proposals for one Notes document and their target status (ready, changed, detached)',
+			description: 'Read the current actor private proposals for one Notes document and their target status (ready, changed, detached). Changed/deleted targets require an explicit review in the editor; this tool never accepts them.',
+			routeSpec: {"method":"POST","path":"/api/notes/collaboration/document-proposals","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Note ID',
+					name: 'noteId',
+					type: 'string',
+					required: true,
+					default: '',
 				}
 			],
 		},
@@ -527,10 +642,140 @@ export const notesResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'prepareDocumentPatch',
+			name: 'Prepare Document Patch',
+			action: 'Freeze a target BEFORE composing a change',
+			description: 'Freeze a target BEFORE composing a change. Supply a block ID and fingerprint from get_document. placement defaults to replace for a targetable text block. For a complete rich block (including nested tables/media/business blocks), use format blocks on a richTargetable block; the entire subtree is fingerprinted. A blocks replacement must contain exactly one complete block. Rich insertion accepts complete blocks at the same stable top-level before/after gap. To add plain-text paragraphs, use before/after on an insertable top-level block, including an empty paragraph. The insertion freezes both neighboring block identities and fingerprints, never a numeric index. For deletion, supply operation delete on a block marked deletable, with placement omitted. This freezes the entire root text block including marks; nested/inline/media/business blocks are not supported. For movement, supply operation move on a block marked movable and destination {blockId,fingerprint,placement:before/after} from the same read. Source and both destination neighbors are frozen, root text blocks only. Omit source placement; adjacent/no-op moves are refused. A changed block requires a fresh read and ticket; deletion cannot force a reviewed replacement fingerprint. Returns an opaque actor/document ticket valid 10 minutes and originalText (empty for insertion). No body write, editor initialization or AI call. Changed/deleted neighbors require rereading and a fresh ticket; never substitute another gap.',
+			routeSpec: {"method":"POST","path":"/api/notes/collaboration/document-target","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Note ID',
+					name: 'noteId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Block ID',
+					name: 'blockId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Fingerprint',
+					name: 'fingerprint',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Destination',
+							name: 'destination',
+							type: 'json',
+							description: 'Provide a JSON object',
+							default: '{}',
+						},
+						{
+							displayName: 'Format',
+							name: 'format',
+							type: 'options',
+							default: 'blocks',
+							options: [
+								{ name: 'Blocks', value: 'blocks' },
+								{ name: 'Text', value: 'text' },
+							],
+						},
+						{
+							displayName: 'Operation',
+							name: 'operation',
+							type: 'options',
+							noDataExpression: true,
+							default: 'delete',
+							options: [
+								{ name: 'Delete', value: 'delete' },
+								{ name: 'Move', value: 'move' },
+							],
+						},
+						{
+							displayName: 'Placement',
+							name: 'placement',
+							type: 'options',
+							default: 'after',
+							options: [
+								{ name: 'After', value: 'after' },
+								{ name: 'Before', value: 'before' },
+								{ name: 'Replace', value: 'replace' },
+							],
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'proposeDocumentPatch',
+			name: 'Propose Document Patch',
+			action: 'Deposit a targeted proposal using a ticket from prepare_document_patch',
+			description: 'Deposit a targeted proposal using a ticket from prepare_document_patch. For a format blocks ticket, pass blocks (1–50 complete Plate nodes, 64 KiB total), omit text. A rich replacement requires exactly one root; rich insertion may contain multiple complete blocks. Never invent media/source IDs or copy an uninspected structure. For an insertion ticket, text is the new plain-text paragraphs, never Markdown or a replacement of the anchor block. For a deletion or movement ticket, text must be empty; no replacement text is permitted. Empty text is refused for insertion/replacement tickets. Provide the text already composed in the current turn; no second AI generation occurs. Requires Notes generate permission. operationId is a stable UUID: retry the exact same operation after an uncertain response; changed input is refused. The document remains unchanged until the person reviews and accepts in Notes. state reviewed/expired must not be described as accepted/applied. Never invent a target ticket or overwrite the whole document.',
+			routeSpec: {"method":"POST","path":"/api/notes/collaboration/document-propose","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Note ID',
+					name: 'noteId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Operation ID',
+					name: 'operationId',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Target Ticket',
+					name: 'targetTicket',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Blocks',
+							name: 'blocks',
+							type: 'json',
+							description: 'Provide a JSON array',
+							default: '[]',
+						},
+						{
+							displayName: 'Text',
+							name: 'text',
+							type: 'string',
+							default: '',
+						},
+					],
+				}
+			],
+		},
+		{
 			value: 'publishNote',
 			name: 'Publish Note',
-			action: 'Publish a note/page (or a brand charter) as a PUBLIC web page at /n/{token}, readable by anyone with the link — the gesture for "partage cette page avec mon imprimeur / mon agence"',
-			description: 'Publish a note/page (or a brand charter) as a PUBLIC web page at /n/{token}, readable by anyone with the link — the gesture for "partage cette page avec mon imprimeur / mon agence". Owner-only (403). Every call mints a NEW token and invalidates the previous public link, so do not call it "to check": ask the user first. Returns { note, shareToken } — the token is shown once, build and hand over the URL immediately. Optional password (empty string = none) and expiresAt (ISO date; invalid date → 400). unpublish_note closes the page.',
+			action: 'Publish a note or brand charter as a PUBLIC page at /n/{token}, or update its sharing settings',
+			description: 'Publish a note or brand charter as a PUBLIC page at /n/{token}, or update its sharing settings. Requires publication authority. Reuses the active URL; unpublish_note revokes it. Returns { note, shareToken }. Omitted password/expiry preserve existing protection; empty password or null expiry clears it. Brand resource downloads are OFF unless explicitly enabled by the user. Use get_note_share_link to retrieve an existing link without mutation.',
 			routeSpec: {"method":"POST","path":"/api/notes/{id}/publish","queryParams":[]},
 			properties: [
 				{
@@ -549,17 +794,24 @@ export const notesResource: GeneratedResource = {
 					default: {},
 					options: [
 						{
+							displayName: 'Allow Brand Downloads',
+							name: 'allowBrandDownloads',
+							type: 'boolean',
+							description: 'Whether explicit consent to export the logos, visuals and color codes displayed in this brand charter',
+							default: false,
+						},
+						{
 							displayName: 'Expires At',
 							name: 'expiresAt',
 							type: 'string',
-							description: 'Optional ISO datetime after which the link dies',
+							description: 'ISO expiration; omit to preserve, null to remove',
 							default: '',
 						},
 						{
 							displayName: 'Password',
 							name: 'password',
 							type: 'string',
-							description: 'Optional visitor password',
+							description: 'Visitor password; omit to preserve',
 							typeOptions: { password: true },
 							default: '',
 						},
@@ -794,8 +1046,8 @@ export const notesResource: GeneratedResource = {
 		{
 			value: 'updateNoteJsonb',
 			name: 'Update Note Jsonb',
-			action: 'Update a note Slate document',
-			description: 'Update a note Slate document. Provide content_jsonb (Slate value — an array of nodes) and optionally content (plain text mirror for search).',
+			action: 'Update a rich note',
+			description: 'Update a rich note. content_jsonb is a Slate array or a legacy Tiptap doc object; preserve its format and blocks. Pass the exact updated_at returned by get_note_jsonb as expected_updated_at. On conflict, read and reconcile before retrying; never overwrite another author silently.',
 			routeSpec: {"method":"PUT","path":"/api/aurentia/notes/{id}/jsonb","queryParams":[]},
 			properties: [
 				{
@@ -811,8 +1063,8 @@ export const notesResource: GeneratedResource = {
 					name: 'content_jsonb',
 					type: 'json',
 					required: true,
-					description: 'Slate value (array of nodes) (provide a JSON object)',
-					default: '{}',
+					description: 'Slate node array, or legacy Tiptap doc object. (provide a JSON array).',
+					default: '[]',
 				},
 				{
 					displayName: 'Additional Fields',
@@ -825,6 +1077,13 @@ export const notesResource: GeneratedResource = {
 							displayName: 'Content',
 							name: 'content',
 							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Expected Updated At',
+							name: 'expected_updated_at',
+							type: 'string',
+							description: 'Exact server updated_at, including microseconds',
 							default: '',
 						},
 					],

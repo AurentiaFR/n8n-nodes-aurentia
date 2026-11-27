@@ -522,7 +522,7 @@ export const financialForecastResource: GeneratedResource = {
 							displayName: 'Locale',
 							name: 'locale',
 							type: 'options',
-							description: 'Language of the seeded workbook labels. Default fr.',
+							description: 'Language of the seeded workbook labels. Defaults to the account language.',
 							default: 'en',
 							options: [
 								{ name: 'En', value: 'en' },
