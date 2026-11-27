@@ -137,6 +137,32 @@ export const analyticsResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'getAnalyticsActivity',
+			name: 'Get Analytics Activity',
+			action: 'Recent activity feed',
+			description: 'Recent activity feed',
+			routeSpec: {"method":"GET","path":"/api/analytics/activity","queryParams":["limit"]},
+			properties: [
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Limit',
+							name: 'limit',
+							type: 'number',
+							description: 'Max number of results to return',
+							typeOptions: { minValue: 1 },
+							default: 50,
+						},
+					],
+				}
+			],
+		},
+		{
 			value: 'getAnalyticsDashboard',
 			name: 'Get Analytics Dashboard',
 			action: 'Unified dashboard KPIs',
@@ -152,6 +178,36 @@ export const analyticsResource: GeneratedResource = {
 			action: 'Conversion funnel (booking → close)',
 			description: 'Conversion funnel (booking → close)',
 			routeSpec: {"method":"GET","path":"/api/analytics/funnel","queryParams":["from","to"]},
+			properties: [
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'From',
+							name: 'from',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'To',
+							name: 'to',
+							type: 'string',
+							default: '',
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'getAnalyticsRevenueSources',
+			name: 'Get Analytics Revenue Sources',
+			action: 'Revenue by source',
+			description: 'Revenue by source',
+			routeSpec: {"method":"GET","path":"/api/analytics/revenue-sources","queryParams":["from","to"]},
 			properties: [
 				{
 					displayName: 'Additional Fields',

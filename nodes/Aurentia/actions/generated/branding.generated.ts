@@ -117,7 +117,7 @@ export const brandingResource: GeneratedResource = {
 			value: 'testBrandVoice',
 			name: 'Test Brand Voice',
 			action: 'Fait produire un COURT échantillon (≤ 150 mots) par le modèle en appliquant strictement la voix de marque ENREGISTRÉE de l\'utilisateur, puis le passe au linter de marque et rend `{ sample, lint }` (score 1-10, écarts)',
-			description: 'Fait produire un COURT échantillon (≤ 150 mots) par le modèle en appliquant strictement la voix de marque ENREGISTRÉE de l\'utilisateur, puis le passe au linter de marque et rend `{ sample, lint }` (score 1-10, écarts). C\'est l\'outil de « à quoi ressemble ma voix sur un e-mail de relance ? » — une démonstration, pas un livrable : ne colle pas `sample` dans un vrai envoi. `context` décrit le scénario en 3-500 caractères (« relance d\'un devis resté sans réponse ») ; `contentType` : `email` (défaut) | `post` | `proposal` | `support_reply`. FACTURÉ au projet à la consommation de tokens à chaque appel. Sans profil de marque rempli, le résultat ne montre rien d\'utile — vérifie d\'abord qu\'il existe avec `get_brand_voice_profile`.',
+			description: 'Fait produire un COURT échantillon (≤ 150 mots) par le modèle en appliquant strictement la voix de marque ENREGISTRÉE de l\'utilisateur, puis le passe au linter de marque et rend `{ sample, lint }` (score 1-10, écarts). C\'est l\'outil de « à quoi ressemble ma voix sur un e-mail de relance ? » — une démonstration, pas un livrable : ne colle pas `sample` dans un vrai envoi. `context` décrit le scénario en 3-500 caractères (« relance d\'un devis resté sans réponse ») ; `contentType` : `email` (défaut) | `post` | `proposal` | `support_reply`. FACTURÉ à la consommation de tokens à chaque appel. Sans profil de marque rempli, le résultat ne montre rien d\'utile — vérifie d\'abord qu\'il existe avec `get_brand_voice_profile`.',
 			routeSpec: {"method":"POST","path":"/api/branding/brand-profile/test-voice","queryParams":[]},
 			properties: [
 				{
@@ -147,13 +147,6 @@ export const brandingResource: GeneratedResource = {
 								{ name: 'Proposal', value: 'proposal' },
 								{ name: 'Support Reply', value: 'support_reply' },
 							],
-						},
-						{
-							displayName: 'Project ID',
-							name: 'projectId',
-							type: 'string',
-							description: 'Project UUID (injected from the session when you have one) : le projet qui paie',
-							default: '',
 						},
 					],
 				}

@@ -15,7 +15,6 @@ import { brandDnaResource } from './brand-dna.generated';
 import { brandIdentityResource } from './brand-identity.generated';
 import { brandingResource } from './branding.generated';
 import { calendarResource } from './calendar.generated';
-import { cerveauResource } from './cerveau.generated';
 import { clientSpaceResource } from './client-space.generated';
 import { clientSpacesResource } from './client-spaces.generated';
 import { clipsResource } from './clips.generated';
@@ -23,6 +22,7 @@ import { closeResource } from './close.generated';
 import { collaboratorsResource } from './collaborators.generated';
 import { complianceResource } from './compliance.generated';
 import { conferencesResource } from './conferences.generated';
+import { contractsResource } from './contracts.generated';
 import { councilResource } from './council.generated';
 import { crmResource } from './crm.generated';
 import { dashboardResource } from './dashboard.generated';
@@ -34,13 +34,13 @@ import { driveResource } from './drive.generated';
 import { durableWorkflowsResource } from './durable-workflows.generated';
 import { emailPreferencesResource } from './email-preferences.generated';
 import { emailResource } from './email.generated';
-import { enregistreurResource } from './enregistreur.generated';
 import { entityLinksResource } from './entity-links.generated';
 import { feedbackResource } from './feedback.generated';
 import { financeResource } from './finance.generated';
 import { financialForecastResource } from './financial-forecast.generated';
 import { focusSessionsResource } from './focus-sessions.generated';
 import { formsResource } from './forms.generated';
+import { habitsResource } from './habits.generated';
 import { helpResource } from './help.generated';
 import { ideasResource } from './ideas.generated';
 import { importResource } from './import.generated';
@@ -66,7 +66,6 @@ import { paymentsResource } from './payments.generated';
 import { playbooksResource } from './playbooks.generated';
 import { productKnowledgeResource } from './product-knowledge.generated';
 import { projectIntakeResource } from './project-intake.generated';
-import { projectMemoriesResource } from './project-memories.generated';
 import { projectRetranscriptionResource } from './project-retranscription.generated';
 import { projectsResource } from './projects.generated';
 import { prospectionResource } from './prospection.generated';
@@ -83,12 +82,12 @@ import { skillsResource } from './skills.generated';
 import { socialMediaResource } from './social-media.generated';
 import { stripeConnectResource } from './stripe-connect.generated';
 import { studiosResource } from './studios.generated';
-import { tableauBlancResource } from './tableau-blanc.generated';
 import { tasksResource } from './tasks.generated';
 import { telegramResource } from './telegram.generated';
 import { toolsResource } from './tools.generated';
 import { universeSetupResource } from './universe-setup.generated';
 import { whileAwayResource } from './while-away.generated';
+import { whiteboardsResource } from './whiteboards.generated';
 import { workspaceDatabasesResource } from './workspace-databases.generated';
 import { xpResource } from './xp.generated';
 
@@ -111,7 +110,6 @@ export const GENERATED_RESOURCES: GeneratedResource[] = [
 	brandIdentityResource,
 	brandingResource,
 	calendarResource,
-	cerveauResource,
 	clientSpaceResource,
 	clientSpacesResource,
 	clipsResource,
@@ -119,6 +117,7 @@ export const GENERATED_RESOURCES: GeneratedResource[] = [
 	collaboratorsResource,
 	complianceResource,
 	conferencesResource,
+	contractsResource,
 	councilResource,
 	crmResource,
 	dashboardResource,
@@ -130,13 +129,13 @@ export const GENERATED_RESOURCES: GeneratedResource[] = [
 	durableWorkflowsResource,
 	emailPreferencesResource,
 	emailResource,
-	enregistreurResource,
 	entityLinksResource,
 	feedbackResource,
 	financeResource,
 	financialForecastResource,
 	focusSessionsResource,
 	formsResource,
+	habitsResource,
 	helpResource,
 	ideasResource,
 	importResource,
@@ -162,7 +161,6 @@ export const GENERATED_RESOURCES: GeneratedResource[] = [
 	playbooksResource,
 	productKnowledgeResource,
 	projectIntakeResource,
-	projectMemoriesResource,
 	projectRetranscriptionResource,
 	projectsResource,
 	prospectionResource,
@@ -179,12 +177,12 @@ export const GENERATED_RESOURCES: GeneratedResource[] = [
 	socialMediaResource,
 	stripeConnectResource,
 	studiosResource,
-	tableauBlancResource,
 	tasksResource,
 	telegramResource,
 	toolsResource,
 	universeSetupResource,
 	whileAwayResource,
+	whiteboardsResource,
 	workspaceDatabasesResource,
 	xpResource,
 ];

@@ -686,18 +686,11 @@ export const basesResource: GeneratedResource = {
 		{
 			value: 'emptyBasesTrash',
 			name: 'Empty Bases Trash',
-			action: 'PERMANENTLY purge the project\'s Bases trash — every database of this project sitting in the shared 30-day trash, in one shot',
-			description: 'PERMANENTLY purge the project\'s Bases trash — every database of this project sitting in the shared 30-day trash, in one shot. There is no undo after this: the 30-day trash IS the undo, and this empties it. Owner and Administrator only (anyone else gets « Ask an admin »). Only call it when they explicitly ask to empty the trash; never to « clean up » on your own initiative, and never as a way to delete one item (`delete_base` goes TO the trash). Read `list_trash` with `app: "bases"` first and tell them what is about to disappear, by name and by count. Returns `purged`, `failed` (items left for the nightly purge, e.g. a restore in progress) and the purged `bases` by name.',
+			action: 'PERMANENTLY purge the person\'s whole Bases trash — every trashed base, table, batch of records and base note, across all their workspaces, in one shot',
+			description: 'PERMANENTLY purge the person\'s whole Bases trash — every trashed base, table, batch of records and base note, across all their workspaces, in one shot. There is no undo after this: the 30-day trash IS the undo, and this empties it. Only call it when they explicitly ask to empty the trash; never to « clean up » on your own initiative, and never as a way to delete one item (`delete_base` / `delete_base_table` / `delete_base_record` go TO the trash). Read `list_bases_trash` first and tell them what is about to disappear, by name and by count. No body. Returns the counts actually purged.',
 			routeSpec: {"method":"DELETE","path":"/api/aurentia/bases/trash","queryParams":[]},
 			properties: [
-				{
-					displayName: 'Project ID',
-					name: 'project_id',
-					type: 'string',
-					required: true,
-					description: 'The project whose Bases trash is emptied',
-					default: '',
-				}
+
 			],
 		},
 		{

@@ -29,7 +29,7 @@ export const discordResource: GeneratedResource = {
 			value: 'unlinkDiscord',
 			name: 'Unlink Discord',
 			action: 'Unlink the person\'s Discord account: the bot sends them one last private message to say so, the link is revoked and the revocation is written to the audit log; they stop receiving any Discord notification and the AI chat from Discord no longer recognises them',
-			description: 'Unlink the person\'s Discord account: the bot sends them one last private message to say so, the link is revoked and the revocation is written to the audit log; they stop receiving any Discord notification and the AI chat from Discord no longer recognises them. It is only reversible by running `/link` again from Discord (`link_discord` mints the code). Only call it on an explicit request (« disconnect Discord »). Returns `unlinked: false` when there was no link.',
+			description: 'Unlink the person\'s Discord account: the bot sends them one last private message to say so, the link is revoked and the revocation is written to the audit log; they stop receiving any Discord notification and the AI chat from Discord no longer recognises them. It is only reversible by running `/link` again from Discord (`link_discord` mints the code). Only call it on an explicit request (« disconnect Discord »). Returns `unlinked: false` when there was no link. This is the COMMUNITY bot, not a personal Telegram bot (`disconnect_telegram_bot`).',
 			routeSpec: {"method":"DELETE","path":"/api/discord/link","queryParams":[]},
 			properties: [
 

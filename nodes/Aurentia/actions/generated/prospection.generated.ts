@@ -408,7 +408,7 @@ export const prospectionResource: GeneratedResource = {
 			value: 'listProspectionRuns',
 			name: 'List Prospection Runs',
 			action: 'List recent prospection sessions with trigger source, status, leads_persisted and cost',
-			description: 'List recent prospection sessions with trigger source, status, leads_persisted and cost. Each row also carries `title` (the session\'s name), `phase` (`discovery|scoring|verification|dedup|enrichment|finalizing` while it runs, `null` once finished — report THIS rather than saying « still running »), and `no_leads_reason` (`no_candidates|all_duplicates|no_qualified|sector_too_generic|needs_refinement|ai_unavailable|creations_stock_empty`) explaining a zero result (`creations_stock_empty` = the « fresh_creations » age band holds no more new companies: widen the band, do not retry). A session still `running` more than ~7 min after `started_at` is dead: say so instead of waiting.',
+			description: 'List recent prospection sessions with trigger source, status, leads_persisted and cost. Each row also carries `title` (the session\'s name), `phase` (`discovery|scoring|verification|dedup|enrichment|finalizing` while it runs, `null` once finished — report THIS rather than saying « still running »), and `no_leads_reason` (`no_candidates|all_duplicates|no_qualified|sector_too_generic|needs_refinement|ai_unavailable`) explaining a zero result. A session still `running` more than ~7 min after `started_at` is dead: say so instead of waiting.',
 			routeSpec: {"method":"GET","path":"/api/aurentia/prospection/runs","queryParams":["icp_id:icpId","limit"]},
 			properties: [
 				{
@@ -558,17 +558,10 @@ export const prospectionResource: GeneratedResource = {
 							default: false,
 						},
 						{
-							displayName: 'Creations',
-							name: 'creations',
-							type: 'json',
-							description: 'Age band of the « fresh_creations » mode (ignored in \'discovery\'). Age = days since the company\'s registration date. (provide a JSON object)',
-							default: '{}',
-						},
-						{
 							displayName: 'Mode',
 							name: 'mode',
 							type: 'options',
-							description: '\'discovery\' (default) = whole sector; \'fresh_creations\' = newly-registered French companies, newest first (France only: refused with international countries). Without `creations` the band defaults to under 30 days with micro-entrepreneurs included. Already-known companies of the scope are never proposed again.',
+							description: '\'discovery\' (default) = whole sector; \'fresh_creations\' = newly-registered companies (BODACC)',
 							default: 'discovery',
 							options: [
 								{ name: 'Discovery', value: 'discovery' },

@@ -9,7 +9,7 @@ export const modulesResource: GeneratedResource = {
 			value: 'autofillModuleAnswers',
 			name: 'Autofill Module Answers',
 			action: 'Get the module\'s questionnaire pre-filled by AI from what the project already knows (its brief, its previously generated modules) — WITHOUT generating the module and without spending credits',
-			description: 'Get the module\'s questionnaire pre-filled by AI from what the project already knows (its brief, its previously generated modules) — WITHOUT generating the module and without spending credits. READ-ONLY: nothing is written. Use it before `generate_module`: show the returned `inputData` to the person, let them correct anything, then pass the returned `inputData` as `inputData` to `generate_module`. `guidance` (up to 2 000 chars) steers the fill (« focus on the B2B offer »). `instanceId` targets an existing module instance when the module is multi-instance. Owner-only: the project must belong to the person (collaborators get a 404). Rate-limited as an AI call.',
+			description: 'Get the module\'s questionnaire pre-filled by AI from what the project already knows (its brief, its previously generated modules) — WITHOUT generating the module and without spending credits. READ-ONLY: nothing is written. Use it before `generate_module`: show the returned `inputData` to the person, let them correct anything, then pass the result as `answers` to `generate_module`. `guidance` (up to 2 000 chars) steers the fill (« focus on the B2B offer »). `instanceId` targets an existing module instance when the module is multi-instance. Owner-only: the project must belong to the person (collaborators get a 404). Rate-limited as an AI call.',
 			routeSpec: {"method":"POST","path":"/api/aurentia/modules/autofill","queryParams":[]},
 			properties: [
 				{
@@ -184,8 +184,8 @@ export const modulesResource: GeneratedResource = {
 		{
 			value: 'getModuleStatus',
 			name: 'Get Module Status',
-			action: 'Read a module completion: completionId, moduleSlug, version, status, outputData (the full saved document) and outputSummary',
-			description: 'Read a module completion: completionId, moduleSlug, version, status, outputData (the full saved document) and outputSummary. Before editing, read outputData and preserve all its sections; send the complete edited document as output_data to update_module_content.',
+			action: 'Status of a module generation (steps + currentStep + isComplete + isFailed)',
+			description: 'Status of a module generation (steps + currentStep + isComplete + isFailed)',
 			routeSpec: {"method":"GET","path":"/api/aurentia/modules/status/{completion_id}","queryParams":[]},
 			properties: [
 				{
@@ -444,7 +444,7 @@ export const modulesResource: GeneratedResource = {
 			value: 'updateModuleContent',
 			name: 'Update Module Content',
 			action: 'Rewrite the text of a COMPLETED module deliverable by hand (a paragraph to fix, a figure to correct, a section to rephrase)',
-			description: 'Rewrite the text of a COMPLETED module deliverable by hand (a paragraph to fix, a figure to correct, a section to rephrase). `output_data` is the WHOLE document, not a patch: read the current one with `get_module_status` (`outputData`), edit it, send everything back. The server checks the shape against the original — every top-level section must still be there, the structure (objects/arrays/strings) must match, and no array that had items may come back empty — a 400 explains which path is wrong. Strings are sanitised on save. A deliverable still generating is refused (409). The first manual edit keeps a copy of the generated version, so `reset_module_content` can always undo you. Only members who can edit the project may write (403).',
+			description: 'Rewrite the text of a COMPLETED module deliverable by hand (a paragraph to fix, a figure to correct, a section to rephrase). `output_data` is the WHOLE document, not a patch: read the current one with `get_module_status` (`output_data`), edit it, send everything back. The server checks the shape against the original — every top-level section must still be there, the structure (objects/arrays/strings) must match, and no array that had items may come back empty — a 400 explains which path is wrong. Strings are sanitised on save. A deliverable still generating is refused (409). The first manual edit keeps a copy of the generated version, so `reset_module_content` can always undo you. Only members who can edit the project may write (403).',
 			routeSpec: {"method":"PATCH","path":"/api/aurentia/modules/completions/{completionId}/content","queryParams":[]},
 			properties: [
 				{
@@ -460,7 +460,7 @@ export const modulesResource: GeneratedResource = {
 					name: 'output_data',
 					type: 'json',
 					required: true,
-					description: 'The FULL edited document, same structure as get_module_status().outputData. (provide a JSON object).',
+					description: 'The FULL edited document, same structure as get_module_status().output_data. (provide a JSON object).',
 					default: '{}',
 				}
 			],

@@ -38,7 +38,7 @@ export const schedulingResource: GeneratedResource = {
 							displayName: 'Locale',
 							name: 'locale',
 							type: 'options',
-							description: 'Language of the input. Defaults to the account language.',
+							description: 'Language of the input. Default fr.',
 							default: 'en',
 							options: [
 								{ name: 'En', value: 'en' },

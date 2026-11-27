@@ -395,8 +395,8 @@ export const studiosResource: GeneratedResource = {
 		{
 			value: 'handoffStudioAsset',
 			name: 'Handoff Studio Asset',
-			action: 'Send a studio media (image, video, audio or clip) somewhere useful: to a CRM contact/deal timeline (`crm_timeline` + `contactId` or `dealId`), into a note (`note` + `noteId`), onto a task card (`task` + `cardId`), as the banner of a calendar event (`calendar_banner` + `eventId`), or SHARED TO THE PROJECT\'S DISCORD (`discord` — this posts publicly in the community channel, confirm first)',
-			description: 'Send a studio media (image, video, audio or clip) somewhere useful: to a CRM contact/deal timeline (`crm_timeline` + `contactId` or `dealId`), into a note (`note` + `noteId`), onto a task card (`task` + `cardId`), as the banner of a calendar event (`calendar_banner` + `eventId`), or SHARED TO THE PROJECT\'S DISCORD (`discord` — this posts publicly in the community channel, confirm first). Identify the media by `imageId` (a brand/studio image) OR `jobId` (a generation from `studio_get_generation`); `kind` says what it is; `prompt` is an optional caption. Target IDs come from the matching list tools (`list_notes`, `get_board`, calendar…). The media itself is copied/linked, never moved.',
+			action: 'Send a studio media (image, video, audio or clip) somewhere useful: to a CRM contact/deal timeline (`crm_timeline` + `contactId` or `dealId`), into a note (`note` + `noteId`), onto a task card (`task` + `cardId`), onto a whiteboard (`whiteboard` + `whiteboardId`), as the banner of a calendar event (`calendar_banner` + `eventId`), or SHARED TO THE PROJECT\'S DISCORD (`discord` — this posts publicly in the community channel, confirm first)',
+			description: 'Send a studio media (image, video, audio or clip) somewhere useful: to a CRM contact/deal timeline (`crm_timeline` + `contactId` or `dealId`), into a note (`note` + `noteId`), onto a task card (`task` + `cardId`), onto a whiteboard (`whiteboard` + `whiteboardId`), as the banner of a calendar event (`calendar_banner` + `eventId`), or SHARED TO THE PROJECT\'S DISCORD (`discord` — this posts publicly in the community channel, confirm first). Identify the media by `imageId` (a brand/studio image) OR `jobId` (a generation from `studio_get_generation`); `kind` says what it is; `prompt` is an optional caption. Target IDs come from the matching list tools (`list_notes`, `get_board`, `list_whiteboards`, calendar…). The media itself is copied/linked, never moved.',
 			routeSpec: {"method":"POST","path":"/api/aurentia/studios/handoff","queryParams":[]},
 			properties: [
 				{
@@ -411,6 +411,7 @@ export const studiosResource: GeneratedResource = {
 						{ name: 'Discord', value: 'discord' },
 						{ name: 'Note', value: 'note' },
 						{ name: 'Task', value: 'task' },
+						{ name: 'Whiteboard', value: 'whiteboard' },
 					],
 				},
 				{
@@ -485,6 +486,12 @@ export const studiosResource: GeneratedResource = {
 						{
 							displayName: 'Prompt',
 							name: 'prompt',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Whiteboard ID',
+							name: 'whiteboardId',
 							type: 'string',
 							default: '',
 						},

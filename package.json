@@ -1,6 +1,6 @@
 {
 	"name": "@aurentiaai/n8n-nodes-aurentia",
-	"version": "0.6.0",
+	"version": "0.5.0",
 	"description": "n8n community node for Aurentia — the AI-native business OS for entrepreneurs (CRM, tasks, databases, social media, projects)",
 	"license": "MIT",
 	"homepage": "https://aurentia.fr",

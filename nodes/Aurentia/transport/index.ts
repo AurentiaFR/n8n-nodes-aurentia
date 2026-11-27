@@ -95,7 +95,7 @@ function mapAurentiaError(context: AurentiaContext, error: JsonObject): NodeApiE
 		'403': {
 			message: 'Access to this resource is not allowed',
 			description:
-				'Your Aurentia plan or role does not allow this action on this project, or the action needs a human approval: deletions and other sensitive actions cannot run from n8n, do them in the Aurentia app.',
+				'Your Aurentia account does not have permission for this action on this project.',
 		},
 		'404': {
 			message: 'Resource not found in Aurentia',

@@ -133,71 +133,6 @@ export const brandDnaResource: GeneratedResource = {
 			],
 		},
 		{
-			value: 'createPressKit',
-			name: 'Create Press Kit',
-			action: 'Create a NEW editable press kit document in the project library, preserving all existing documents',
-			description: 'Create a NEW editable press kit document in the project library, preserving all existing documents. Read list_press_kits first. source=blank creates an empty document; duplicate copies noteId from this library; legacy imports the saved legacy kit without regenerating; these sources are FREE. source=brand generates from brand DNA with title and optional angle: COSTS 150 CREDITS, refunded on confirmed generation failure. Supply a stable requestId and reuse it on retry: delivery reuses the same saved Note without charging or generating again; an uncertain save remains recoverable, not refunded. Only generate at the user request. Requires Notes creation access and brand generate permission for brand. Returns the created Note; edit that document with Notes tools. Prefer this to legacy generate_press_kit, which replaces the single saved brand kit.',
-			routeSpec: {"method":"POST","path":"/api/aurentia/brand-dna/press-kit","queryParams":[]},
-			properties: [
-				{
-					displayName: 'Project ID',
-					name: 'projectId',
-					type: 'string',
-					required: true,
-					default: '',
-				},
-				{
-					displayName: 'Source',
-					name: 'source',
-					type: 'options',
-					required: true,
-					default: 'blank',
-					options: [
-						{ name: 'Blank', value: 'blank' },
-						{ name: 'Brand', value: 'brand' },
-						{ name: 'Duplicate', value: 'duplicate' },
-						{ name: 'Legacy', value: 'legacy' },
-					],
-				},
-				{
-					displayName: 'Title',
-					name: 'title',
-					type: 'string',
-					required: true,
-					default: '',
-				},
-				{
-					displayName: 'Additional Fields',
-					name: 'additionalFields',
-					type: 'collection',
-					placeholder: 'Add Field',
-					default: {},
-					options: [
-						{
-							displayName: 'Angle',
-							name: 'angle',
-							type: 'string',
-							default: '',
-						},
-						{
-							displayName: 'Note ID',
-							name: 'noteId',
-							type: 'string',
-							description: 'Required when source=duplicate: ID returned by list_press_kits',
-							default: '',
-						},
-						{
-							displayName: 'Request ID',
-							name: 'requestId',
-							type: 'string',
-							description: 'Stable unique ID for this intended generation. Reuse unchanged on retry; required for source=brand.',
-							default: '',
-						},
-					],
-				}
-			],
-		},
-		{
 			value: 'deleteBrandElement',
 			name: 'Delete Brand Element',
 			action: 'Retire DÉFINITIVEMENT un Élément de marque de la bibliothèque : la ligne ET son fichier dans le stockage sont supprimés, il n\'y a pas de corbeille',
@@ -225,15 +160,23 @@ export const brandDnaResource: GeneratedResource = {
 		{
 			value: 'downloadPressKitPdf',
 			name: 'Download Press Kit PDF',
-			action: 'Render one saved press document',
-			description: 'Render one saved press document. For a press kit pass collection=true and its note_id, or omit note_id for the legacy saved kit. Otherwise render ONE press release (by `note_id`, from `get_press_kit`) as an A4 PDF (default) or editable Word DOCX (format=docx), as a JSON downloadUrl and filename for the saved document. Present the link to the user; clicking it downloads the actual attachment after authentication. FREE, no credit. Fails with 404 if the ID is not a press release of this project, 400 if the document is empty. Requires the `view` permission on the brand. (Historic tool name.)',
-			routeSpec: {"method":"GET","path":"/api/aurentia/brand-dna/press-kit/pdf","queryParams":["project_id:projectId","note_id:noteId","format","collection"]},
+			action: 'Render ONE press release (by `note_id`, from `get_press_kit`) as an A4 PDF (default) or editable Word DOCX (format=docx), as a JSON downloadUrl and filename for the saved document',
+			description: 'Render ONE press release (by `note_id`, from `get_press_kit`) as an A4 PDF (default) or editable Word DOCX (format=docx), as a JSON downloadUrl and filename for the saved document. Present the link to the user; clicking it downloads the actual attachment after authentication. FREE, no credit. Fails with 404 if the ID is not a press release of this project, 400 if the document is empty. Requires the `view` permission on the brand. (Historic tool name.)',
+			routeSpec: {"method":"GET","path":"/api/aurentia/brand-dna/press-kit/pdf","queryParams":["project_id:projectId","note_id:noteId","format"]},
 			properties: [
 				{
 					displayName: 'Project ID',
 					name: 'project_id',
 					type: 'string',
 					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Note ID',
+					name: 'note_id',
+					type: 'string',
+					required: true,
+					description: 'Press release ID (from get_press_kit)',
 					default: '',
 				},
 				{
@@ -244,13 +187,6 @@ export const brandDnaResource: GeneratedResource = {
 					default: {},
 					options: [
 						{
-							displayName: 'Collection',
-							name: 'collection',
-							type: 'boolean',
-							description: 'Whether use true for press kits, omit for press releases',
-							default: false,
-						},
-						{
 							displayName: 'Format',
 							name: 'format',
 							type: 'options',
@@ -260,13 +196,6 @@ export const brandDnaResource: GeneratedResource = {
 								{ name: 'Docx', value: 'docx' },
 								{ name: 'PDF', value: 'pdf' },
 							],
-						},
-						{
-							displayName: 'Note ID',
-							name: 'note_id',
-							type: 'string',
-							description: 'Saved press document ID. Omit only for the legacy kit with collection=true.',
-							default: '',
 						},
 					],
 				}
@@ -512,33 +441,6 @@ export const brandDnaResource: GeneratedResource = {
 					required: true,
 					description: 'UUID du projet — obligatoire',
 					default: '',
-				}
-			],
-		},
-		{
-			value: 'listPressKits',
-			name: 'List Press Kits',
-			action: 'List the project PRESS KIT LIBRARY: editable Notes documents, creation permission and any legacy brand kit available to import',
-			description: 'List the project PRESS KIT LIBRARY: editable Notes documents, creation permission and any legacy brand kit available to import. FREE. Call this before creating or exporting; use each note ID to open/edit the existing document or download_press_kit_pdf. Send collection=true (required). Never regenerate just to read an existing kit.',
-			routeSpec: {"method":"GET","path":"/api/aurentia/brand-dna/press-kit","queryParams":["project_id:projectId","collection"]},
-			properties: [
-				{
-					displayName: 'Project ID',
-					name: 'project_id',
-					type: 'string',
-					required: true,
-					default: '',
-				},
-				{
-					displayName: 'Collection',
-					name: 'collection',
-					type: 'options',
-					required: true,
-					description: 'Always true: select the document library, not the legacy single kit',
-					default: 'true',
-					options: [
-						{ name: 'True', value: 'true' },
-					],
 				}
 			],
 		},

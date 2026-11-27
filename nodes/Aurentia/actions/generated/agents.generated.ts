@@ -40,54 +40,10 @@ export const agentsResource: GeneratedResource = {
 			],
 		},
 		{
-			value: 'applyAgentActionPreset',
-			name: 'Apply Agent Action Preset',
-			action: 'Explicit user request only: apply review or guarded action rules for this agent across the user account',
-			description: 'Explicit user request only: apply review or guarded action rules for this agent across the user account. Disabled/custom tool restrictions remain. Guarded requires current Autopilot consent and plan permissions; does not raise credit caps.',
-			routeSpec: {"method":"PUT","path":"/api/agents/{agent_id}/action-preset","queryParams":[]},
-			properties: [
-				{
-					displayName: 'Agent ID',
-					name: 'agent_id',
-					type: 'string',
-					required: true,
-					description: 'The agent ID for this operation',
-					default: '',
-				},
-				{
-					displayName: 'Preset',
-					name: 'preset',
-					type: 'options',
-					required: true,
-					default: 'guarded',
-					options: [
-						{ name: 'Guarded', value: 'guarded' },
-						{ name: 'Review', value: 'review' },
-					],
-				},
-				{
-					displayName: 'Additional Fields',
-					name: 'additionalFields',
-					type: 'collection',
-					placeholder: 'Add Field',
-					default: {},
-					options: [
-						{
-							displayName: 'Agency ID',
-							name: 'agencyId',
-							type: 'string',
-							description: 'Explicit selected agency, Entreprises only',
-							default: '',
-						},
-					],
-				}
-			],
-		},
-		{
 			value: 'approvePendingAction',
 			name: 'Approve Pending Action',
 			action: 'Approve ONE action a collaborator proposed, and RUN it — the tool fires for real (the email leaves, the post publishes) and nothing rolls it back',
-			description: 'Approve ONE action a collaborator proposed, and RUN it — the tool fires for real (the email leaves, the post publishes) and nothing rolls it back. Only when the person said yes to THAT action, named (« yes, send the email to client X »). TWO server-side refusals you cannot argue with: a collaborator NEVER approves what it proposed itself (403 `AGENT_SELF_APPROVAL`, decided by comparing `agent_pending_actions.agent_id` to the caller, not to anything you pass), and a collaborator in suggest mode never approves at all (403 `AGENT_APPROVAL_REQUIRES_AUTONOMOUS` — one that must ask before acting cannot answer for the person). Both mean the same thing: stop retrying, say where to click. Only a collaborator running autonomously can call it: from a person\'s chat, an API key or an MCP client it is always refused (403), because a person approves in the app\'s Validations inbox, never through a model. `ID` = `agent_pending_actions.ID`, from `list_pending_actions`.',
+			description: 'Approve ONE action a collaborator proposed, and RUN it — the tool fires for real (the email leaves, the post publishes) and nothing rolls it back. Only when the person said yes to THAT action, named (« yes, send the email to client X »). TWO server-side refusals you cannot argue with: a collaborator NEVER approves what it proposed itself (403 `AGENT_SELF_APPROVAL`, decided by comparing `agent_pending_actions.agent_id` to the caller, not to anything you pass), and a collaborator in suggest mode never approves at all (403 `AGENT_APPROVAL_REQUIRES_AUTONOMOUS` — one that must ask before acting cannot answer for the person). Both mean the same thing: stop retrying, say where to click. `ID` = `agent_pending_actions.ID`, from `list_pending_actions`.',
 			routeSpec: {"method":"POST","path":"/api/agents/pending-actions/{id}/approve","queryParams":[]},
 			properties: [
 				{
@@ -134,51 +90,19 @@ export const agentsResource: GeneratedResource = {
 			],
 		},
 		{
-			value: 'attachAgentDocument',
-			name: 'Attach Agent Document',
-			action: 'Explicit user consent required: attach and index an existing private Drive PDF text/DOCX/TXT/Markdown for this agent only',
-			description: 'Explicit user consent required: attach and index an existing private Drive PDF text/DOCX/TXT/Markdown for this agent only. Maximum 2 MB and 60000 characters. Sends excerpts to the existing OpenAI embedding provider, no additional credit debit. Does not upload or delete files.',
-			routeSpec: {"method":"POST","path":"/api/agents/{agent_id}/documents","queryParams":["projectId"]},
+			value: 'cancelScheduledAction',
+			name: 'Cancel Scheduled Action',
+			action: 'Cancel a programmed FOLLOW-UP — the ones the built-in `schedule_followup` posts (« check in 24h whether the email got a reply », « chase the deal in 3 days »)',
+			description: 'Cancel a programmed FOLLOW-UP — the ones the built-in `schedule_followup` posts (« check in 24h whether the email got a reply », « chase the deal in 3 days »). They are durable workflows of kind `agent_followup`, and the route only cancels one that is still `running` and belongs to the caller. Call it when the follow-up has lost its point (deal closed, reply received) or on request. Irreversible: it has to be re-posted by the agent if the person changes their mind. This is NOT a recurring scheduled task (→ `toggle_scheduled_task` / `delete_scheduled_task`).',
+			routeSpec: {"method":"DELETE","path":"/api/agents/scheduled-actions/{id}","queryParams":[]},
 			properties: [
 				{
-					displayName: 'Agent ID',
-					name: 'agent_id',
+					displayName: 'ID',
+					name: 'id',
 					type: 'string',
 					required: true,
-					description: 'The agent ID for this operation',
+					description: 'Durable_workflows.ID of the follow-up (uuid)',
 					default: '',
-				},
-				{
-					displayName: 'File ID',
-					name: 'fileId',
-					type: 'string',
-					required: true,
-					default: '',
-				},
-				{
-					displayName: 'Processing Consent',
-					name: 'processingConsent',
-					type: 'options',
-					required: true,
-					default: 'true',
-					options: [
-						{ name: 'True', value: 'true' },
-					],
-				},
-				{
-					displayName: 'Additional Fields',
-					name: 'additionalFields',
-					type: 'collection',
-					placeholder: 'Add Field',
-					default: {},
-					options: [
-						{
-							displayName: 'Project ID',
-							name: 'projectId',
-							type: 'string',
-							default: '',
-						},
-					],
 				}
 			],
 		},
@@ -603,6 +527,131 @@ export const agentsResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'confirmScheduledTask',
+			name: 'Confirm Scheduled Task',
+			action: 'WRITE for real the scheduled task that `create_scheduled_task` only PROPOSED',
+			description: 'WRITE for real the scheduled task that `create_scheduled_task` only PROPOSED. Mandatory order: (1) `create_scheduled_task` computes and returns the proposal, (2) you show it, (3) the person says YES explicitly on THAT proposal, (4) only then this tool — never in the same turn, never on your own initiative. In the app the proposal card makes this very POST when the person clicks « Créer la tâche »: if a card is on screen, do not double it, let them click. Reuse the fields exactly as the proposal returned them: `agent_id`, `name`, `task_prompt` (a plain-language instruction, never a tool name — it is displayed as is), a 5-field `cron` (or null for a manual task), `timezone`, `rotation`, `project_id`, and `source: "assistant"`. `auto_approve` goes to true ONLY if the person asked for it word for word: its actions then execute with no validation on every run. Each scheduled run costs credits (the collaborator\'s per-run estimate) — say it once before writing.',
+			routeSpec: {"method":"POST","path":"/api/agents/scheduled-tasks","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Agent ID',
+					name: 'agent_id',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Name',
+					name: 'name',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Auto Approve',
+							name: 'auto_approve',
+							type: 'boolean',
+							description: 'Whether true = the run executes its actions without validation. Explicit request only.',
+							default: false,
+						},
+						{
+							displayName: 'Bot Output Enabled',
+							name: 'bot_output_enabled',
+							type: 'boolean',
+							description: 'Whether deprecated, kept for older callers. Prefer `output_channels`.',
+							default: false,
+						},
+						{
+							displayName: 'Cron',
+							name: 'cron',
+							type: 'string',
+							description: '5-field cron expression. null = manual task.',
+							default: '',
+						},
+						{
+							displayName: 'Nl Input',
+							name: 'nl_input',
+							type: 'string',
+							description: 'The frequency in the words the person used',
+							default: '',
+						},
+						{
+							displayName: 'Output Channels',
+							name: 'output_channels',
+							type: 'json',
+							description: 'Where the result of each run is delivered. THREE meanings, all distinct: omit the field or send null = every channel currently available, re-resolved at every delivery (linking Telegram three weeks later is enough to start seeing it there); [] = deliver nowhere; an explicit list = exactly those, frozen. A channel that is not linked is filtered out at delivery, never attempted. Delivery costs the same whatever the number of channels. (provide a JSON array)',
+							default: '[]',
+						},
+						{
+							displayName: 'Pinned Capabilities',
+							name: 'pinned_capabilities',
+							type: 'json',
+							description: 'Provide a JSON array',
+							default: '[]',
+						},
+						{
+							displayName: 'Project ID',
+							name: 'project_id',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Rotation',
+							name: 'rotation',
+							type: 'json',
+							description: 'Provide a JSON object',
+							default: '{}',
+						},
+						{
+							displayName: 'Skip Holidays',
+							name: 'skip_holidays',
+							type: 'boolean',
+							description: 'Whether to enable skip holidays',
+							default: false,
+						},
+						{
+							displayName: 'Source',
+							name: 'source',
+							type: 'options',
+							default: 'ai_recommendation',
+							options: [
+								{ name: 'AI Recommendation', value: 'ai_recommendation' },
+								{ name: 'Assistant', value: 'assistant' },
+								{ name: 'Manual', value: 'manual' },
+								{ name: 'Template', value: 'template' },
+							],
+						},
+						{
+							displayName: 'Task Prompt',
+							name: 'task_prompt',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Template Slug',
+							name: 'template_slug',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Timezone',
+							name: 'timezone',
+							type: 'string',
+							description: 'IANA, e.g. Europe/Paris',
+							default: '',
+						},
+					],
+				}
+			],
+		},
+		{
 			value: 'createAgentGoal',
 			name: 'Create Agent Goal',
 			action: 'Set a MEASURABLE, DATED goal on one AI collaborator (« 10 signed deals by end of quarter » for the sales director, « 4 posts a week » for the community manager)',
@@ -720,8 +769,8 @@ export const agentsResource: GeneratedResource = {
 		{
 			value: 'createScheduledTask',
 			name: 'Create Scheduled Task',
-			action: 'Propose la création d\'une tâche planifiée pour un collaborateur (une automatisation « À heure fixe » qui confie le travail au collaborateur)',
-			description: 'Propose la création d\'une tâche planifiée pour un collaborateur (une automatisation « À heure fixe » qui confie le travail au collaborateur). NE CRÉE RIEN : calcule et rend une proposition (nom, collaborateur, consigne, fréquence, coût estimé) que l\'utilisateur confirme d\'un clic dans le fil — ne dis jamais que la tâche est créée avant ce clic. Appelle-le une fois que tu sais QUEL collaborateur, CE QU\'IL doit faire à chaque exécution, et QUAND. Convertis toi-même la fréquence en cron 5 champs standard (ex \'0 9 * * *\' = tous les jours à 9h) — n\'expose jamais la syntaxe cron à l\'utilisateur, et ne lui demande jamais de l\'écrire.',
+			action: 'Propose la création d\'une tâche planifiée pour un collaborateur (écrit sur agent_scheduled_tasks, le chemin que le planificateur lit réellement)',
+			description: 'Propose la création d\'une tâche planifiée pour un collaborateur (écrit sur agent_scheduled_tasks, le chemin que le planificateur lit réellement). NE CRÉE RIEN : calcule et rend une proposition (nom, collaborateur, consigne, fréquence, coût estimé) que l\'utilisateur confirme d\'un clic dans le fil — ne dis jamais que la tâche est créée avant ce clic. Appelle-le une fois que tu sais QUEL collaborateur, CE QU\'IL doit faire à chaque exécution, et QUAND. Convertis toi-même la fréquence en cron 5 champs standard (ex \'0 9 * * *\' = tous les jours à 9h) — n\'expose jamais la syntaxe cron à l\'utilisateur, et ne lui demande jamais de l\'écrire.',
 			routeSpec: {"method":"POST","path":"/api/agents/scheduled-tasks/propose","queryParams":[]},
 			properties: [
 				{
@@ -786,7 +835,7 @@ export const agentsResource: GeneratedResource = {
 							displayName: 'Timezone',
 							name: 'timezone',
 							type: 'string',
-							description: 'Fuseau IANA de la planification. Omis : le fuseau de la personne.',
+							description: 'Fuseau IANA de la planification. Par défaut \'Europe/Paris\' si omis.',
 							default: '',
 						},
 					],
@@ -853,11 +902,28 @@ export const agentsResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'deleteScheduledTask',
+			name: 'Delete Scheduled Task',
+			action: 'Delete a scheduled task AND its whole run history, for good',
+			description: 'Delete a scheduled task AND its whole run history, for good. If the person only wants it to stop running, `toggle_scheduled_task` is enough and keeps the history. On an explicit request, on a named task. The route answers 404 (never 403) on a task that is not the caller\'s, so a 404 here means « not yours or gone », not « try again ». ONE exception, and it does answer 403: a collaborator\'s own SIGNATURE INITIATIVE (the recurring appointment an agent arms by itself when it is switched to autonomous mode) can never be deleted, only paused — switch the collaborator back to suggestion mode, or use `toggle_scheduled_task`. Its settings are kept either way. Do not retry the delete, offer the pause.',
+			routeSpec: {"method":"DELETE","path":"/api/agents/scheduled-tasks/{id}","queryParams":[]},
+			properties: [
+				{
+					displayName: 'ID',
+					name: 'id',
+					type: 'string',
+					required: true,
+					description: 'The ID for this operation',
+					default: '',
+				}
+			],
+		},
+		{
 			value: 'forgetAgentMemory',
 			name: 'Forget Agent Memory',
 			action: 'Remove ONE fact from a collaborator\'s memory, or WIPE it entirely',
 			description: 'Remove ONE fact from a collaborator\'s memory, or WIPE it entirely. With `fact` = the EXACT text of the fact as it appears in `get_agent_memory` (not a paraphrase — a near-miss removes nothing and reports success), only that fact goes. WITHOUT `fact`, the collaborator\'s WHOLE memory is reset, irreversibly, with no bin: omit it only on an explicit reset request, and say what it erases first. When in doubt, pass the fact.',
-			routeSpec: {"method":"DELETE","path":"/api/agents/{agent_id}/memory","queryParams":["projectId","fact"]},
+			routeSpec: {"method":"DELETE","path":"/api/agents/{agent_id}/memory","queryParams":["fact"]},
 			properties: [
 				{
 					displayName: 'Agent ID',
@@ -865,14 +931,6 @@ export const agentsResource: GeneratedResource = {
 					type: 'string',
 					required: true,
 					description: 'The agent ID for this operation',
-					default: '',
-				},
-				{
-					displayName: 'Project ID',
-					name: 'projectId',
-					type: 'string',
-					required: true,
-					description: 'Project concerned (uuid). Required: the memory belongs to one project.',
 					default: '',
 				},
 				{
@@ -886,7 +944,7 @@ export const agentsResource: GeneratedResource = {
 							displayName: 'Fact',
 							name: 'fact',
 							type: 'string',
-							description: 'Exact text of the fact to remove. Omitted = wipes the whole memory in this project.',
+							description: 'Exact text of the fact to remove. Omitted = wipes the whole memory.',
 							default: '',
 						},
 					],
@@ -963,43 +1021,11 @@ export const agentsResource: GeneratedResource = {
 			],
 		},
 		{
-			value: 'getAgentExecutionControl',
-			name: 'Get Agent Execution Control',
-			action: 'Read your durable agent pause for the selected account/project/agency scope',
-			description: 'Read your durable agent pause for the selected account/project/agency scope. A parent account pause also blocks its projects.',
-			routeSpec: {"method":"GET","path":"/api/agents/execution-control","queryParams":["agencyId","projectId"]},
-			properties: [
-				{
-					displayName: 'Additional Fields',
-					name: 'additionalFields',
-					type: 'collection',
-					placeholder: 'Add Field',
-					default: {},
-					options: [
-						{
-							displayName: 'Agency ID',
-							name: 'agencyId',
-							type: 'string',
-							description: 'Explicit selected agency, Entreprises only',
-							default: '',
-						},
-						{
-							displayName: 'Project ID',
-							name: 'projectId',
-							type: 'string',
-							description: 'Entrepreneurs project; omit to control all your personal agents',
-							default: '',
-						},
-					],
-				}
-			],
-		},
-		{
 			value: 'getAgentMemory',
 			name: 'Get Agent Memory',
 			action: 'What one collaborator durably knows about the person: `key_facts` (the exact strings `teach_agent_fact` wrote), summary, last actions and observations',
-			description: 'What one collaborator durably knows about the person: `key_facts` (the exact strings `teach_agent_fact` wrote), summary, last actions and observations. Read it before teaching a fact (to avoid a near-duplicate) and before `forget_agent_memory`, which needs the fact\'s EXACT text — a paraphrase removes nothing. Each collaborator has its OWN memory, PER PROJECT: what the lawyer learned is unknown to the sales director, and what an agent learned in one project never shows in another.',
-			routeSpec: {"method":"GET","path":"/api/agents/{agent_id}/memory","queryParams":["projectId"]},
+			description: 'What one collaborator durably knows about the person: `key_facts` (the exact strings `teach_agent_fact` wrote), summary, last actions and observations. Read it before teaching a fact (to avoid a near-duplicate) and before `forget_agent_memory`, which needs the fact\'s EXACT text — a paraphrase removes nothing. Each collaborator has its OWN memory: what the lawyer learned is unknown to the sales director.',
+			routeSpec: {"method":"GET","path":"/api/agents/{agent_id}/memory","queryParams":[]},
 			properties: [
 				{
 					displayName: 'Agent ID',
@@ -1007,14 +1033,6 @@ export const agentsResource: GeneratedResource = {
 					type: 'string',
 					required: true,
 					description: 'The agent ID for this operation',
-					default: '',
-				},
-				{
-					displayName: 'Project ID',
-					name: 'projectId',
-					type: 'string',
-					required: true,
-					description: 'Project concerned (uuid). Required: the memory belongs to one project.',
 					default: '',
 				}
 			],
@@ -1108,38 +1126,6 @@ export const agentsResource: GeneratedResource = {
 			],
 		},
 		{
-			value: 'listAgentDocuments',
-			name: 'List Agent Documents',
-			action: 'List private Drive documents explicitly attached to your agent in the selected personal account/project scope',
-			description: 'List private Drive documents explicitly attached to your agent in the selected personal account/project scope. Agency agents use their existing knowledge-base tools.',
-			routeSpec: {"method":"GET","path":"/api/agents/{agent_id}/documents","queryParams":["projectId"]},
-			properties: [
-				{
-					displayName: 'Agent ID',
-					name: 'agent_id',
-					type: 'string',
-					required: true,
-					description: 'The agent ID for this operation',
-					default: '',
-				},
-				{
-					displayName: 'Additional Fields',
-					name: 'additionalFields',
-					type: 'collection',
-					placeholder: 'Add Field',
-					default: {},
-					options: [
-						{
-							displayName: 'Project ID',
-							name: 'projectId',
-							type: 'string',
-							default: '',
-						},
-					],
-				}
-			],
-		},
-		{
 			value: 'listAgentGoals',
 			name: 'List Agent Goals',
 			action: 'The measurable goals set on one AI collaborator, with their ID, target metric, target value, current value, deadline and status',
@@ -1152,6 +1138,23 @@ export const agentsResource: GeneratedResource = {
 					type: 'string',
 					required: true,
 					description: 'Collaborator ID, e.g. commercial',
+					default: '',
+				}
+			],
+		},
+		{
+			value: 'listAgentRuns',
+			name: 'List Agent Runs',
+			action: 'Execution history of an AI collaborator',
+			description: 'Execution history of an AI collaborator',
+			routeSpec: {"method":"GET","path":"/api/agents/{agent_id}/runs","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Agent ID',
+					name: 'agent_id',
+					type: 'string',
+					required: true,
+					description: 'The agent ID for this operation',
 					default: '',
 				}
 			],
@@ -1180,7 +1183,7 @@ export const agentsResource: GeneratedResource = {
 			value: 'listPendingActions',
 			name: 'List Pending Actions',
 			action: 'The actions the collaborators PROPOSED and that wait for a human decision, with their `ID`, agent, tool, arguments and reason',
-			description: 'The actions the collaborators PROPOSED and that wait for a human decision, with their `ID`, agent, tool, arguments and reason. Read it to tell the person what is queued and to get the `ID` that `reject_pending_action` and `approve_pending_action` need. A person approves in the app\'s Validations inbox: from their chat, point them there instead of approving. Filter with `agentId` and/or `projectId` (a present but malformed `projectId` is a 400, never a silent widening); `all: true` also returns the already-decided ones. The `agent` of each row is what decides who may approve it: a collaborator can approve ANOTHER collaborator\'s proposal, never its own — that is a second pair of eyes, not a self-granted go-ahead.',
+			description: 'The actions the collaborators PROPOSED and that wait for a human decision, with their `ID`, agent, tool, arguments and reason. Read it to tell the person what is queued and to get the `ID` that `reject_pending_action` and `approve_pending_action` need. Filter with `agentId` and/or `projectId` (a present but malformed `projectId` is a 400, never a silent widening); `all: true` also returns the already-decided ones. The `agent` of each row is what decides who may approve it: a collaborator can approve ANOTHER collaborator\'s proposal, never its own — that is a second pair of eyes, not a self-granted go-ahead.',
 			routeSpec: {"method":"GET","path":"/api/agents/pending-actions","queryParams":["agentId","projectId","all"]},
 			properties: [
 				{
@@ -1217,7 +1220,7 @@ export const agentsResource: GeneratedResource = {
 			value: 'listScheduledTasks',
 			name: 'List Scheduled Tasks',
 			action: 'The recurring jobs the user\'s AI collaborators are ARMED with — each one\'s agent, name, cron schedule, timezone, whether it is enabled, when it last ran and with what status, and how many consecutive failures it carries',
-			description: 'The recurring jobs the user\'s AI collaborators are ARMED with — each one\'s agent, name, cron schedule, timezone, whether it is enabled, when it last ran and with what status, and how many consecutive failures it carries. This is the only forward-looking read of the fleet: `list_agents` returns configuration and the last run, `list_pending_actions` returns what was already proposed. Read it to answer "what is planned this week", to avoid arming a duplicate, and to point the user to the task in Automations. A task with 3 consecutive failures has been auto-paused: say so instead of re-arming it blind.',
+			description: 'The recurring jobs the user\'s AI collaborators are ARMED with — each one\'s agent, name, cron schedule, timezone, whether it is enabled, when it last ran and with what status, and how many consecutive failures it carries. This is the only forward-looking read of the fleet: `list_agents` returns configuration and the last run, `list_pending_actions` returns what was already proposed. Read it to answer "what is planned this week", to avoid arming a duplicate, and to get the `ID` that `toggle_scheduled_task`, `update_scheduled_task`, `delete_scheduled_task` and `run_scheduled_task_now` all need. A task with 3 consecutive failures has been auto-paused: say so instead of re-arming it blind.',
 			routeSpec: {"method":"GET","path":"/api/agents/scheduled-tasks","queryParams":["project_id:projectId"]},
 			properties: [
 				{
@@ -1340,11 +1343,90 @@ export const agentsResource: GeneratedResource = {
 			],
 		},
 		{
-			value: 'removeAgentDocument',
-			name: 'Remove Agent Document',
-			action: 'Remove this document from this agent’s persistent knowledge and delete its indexed chunks',
-			description: 'Remove this document from this agent’s persistent knowledge and delete its indexed chunks. Keeps the original private Drive file.',
-			routeSpec: {"method":"DELETE","path":"/api/agents/{agent_id}/documents","queryParams":["projectId"]},
+			value: 'replayAgentRun',
+			name: 'Replay Agent Run',
+			action: 'Replay or branch a previous AI collaborator run with optional overrides on system prompt or observations',
+			description: 'Replay or branch a previous AI collaborator run with optional overrides on system prompt or observations. Mode "dry_run" simulates actions without executing them; "live" executes them. Returns the new branch run ID and plan. PRD-93.',
+			routeSpec: {"method":"POST","path":"/api/agents/runs/{run_id}/replay","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Run ID',
+					name: 'run_id',
+					type: 'string',
+					required: true,
+					description: 'Source run ID to branch from',
+					default: '',
+				},
+				{
+					displayName: 'Mode',
+					name: 'mode',
+					type: 'options',
+					required: true,
+					description: 'Dry_run = mock tools (no side-effects); live = execute',
+					default: 'dry_run',
+					options: [
+						{ name: 'Dry Run', value: 'dry_run' },
+						{ name: 'Live', value: 'live' },
+					],
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Overrides',
+							name: 'overrides',
+							type: 'json',
+							description: 'Optional overrides (provide a JSON object)',
+							default: '{}',
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'runAgent',
+			name: 'Run Agent',
+			action: 'Run an AI collaborator manually',
+			description: 'Run an AI collaborator manually',
+			routeSpec: {"method":"POST","path":"/api/agents/{agent_id}/run","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Agent ID',
+					name: 'agent_id',
+					type: 'string',
+					required: true,
+					description: 'The agent ID for this operation',
+					default: '',
+				}
+			],
+		},
+		{
+			value: 'runScheduledTaskNow',
+			name: 'Run Scheduled Task Now',
+			action: '« Run now »: EXECUTES the task\'s collaborator immediately with THAT task\'s instruction, project and approval setting — unlike `run_agent`, which runs the collaborator with no instruction',
+			description: '« Run now »: EXECUTES the task\'s collaborator immediately with THAT task\'s instruction, project and approval setting — unlike `run_agent`, which runs the collaborator with no instruction. It COSTS credits like a scheduled run (the collaborator\'s per-run estimate, reserved up front). The route refuses with 409 `agent_already_running` when that collaborator is already running: do not insist, wait for it to finish. NEVER call it from an orchestrator run on a task whose collaborator IS the orchestrator — that is the same lock, the second run is refused. In suggest mode (almost every configuration), the run PROPOSES its actions into the approval queue: tell the person to go and validate them. A successful run resets the task\'s consecutive-failure counter. Return the run status and its summary.',
+			routeSpec: {"method":"POST","path":"/api/agents/scheduled-tasks/{id}/run","queryParams":[]},
+			properties: [
+				{
+					displayName: 'ID',
+					name: 'id',
+					type: 'string',
+					required: true,
+					description: 'The ID for this operation',
+					default: '',
+				}
+			],
+		},
+		{
+			value: 'setAgentEventSubscriptions',
+			name: 'Set Agent Event Subscriptions',
+			action: 'Choose WHICH app events wake a collaborator up ON ITS OWN (`deal.won`, `email.received`, `invoice.overdue`, `task.overdue`, `booking.created`, `post.published`, `site.published`…)',
+			description: 'Choose WHICH app events wake a collaborator up ON ITS OWN (`deal.won`, `email.received`, `invoice.overdue`, `task.overdue`, `booking.created`, `post.published`, `site.published`…). THIS GRANTS AUTONOMY: every wake-up is an autonomous run and costs credits, so it goes through human approval and is only ever done on an explicit request. Subscribe a collaborator to the events of ITS OWN job and nothing else. Types must be REAL events of the `EVENT_DOMAINS` catalogue: the route validates nothing, a typo silently creates a dead subscription that will never fire. `unsubscribe` disables without deleting. Read the returned list — it is what actually holds.',
+			routeSpec: {"method":"PUT","path":"/api/agents/{agent_id}/subscriptions","queryParams":[]},
 			properties: [
 				{
 					displayName: 'Agent ID',
@@ -1355,13 +1437,6 @@ export const agentsResource: GeneratedResource = {
 					default: '',
 				},
 				{
-					displayName: 'Document ID',
-					name: 'documentId',
-					type: 'string',
-					required: true,
-					default: '',
-				},
-				{
 					displayName: 'Additional Fields',
 					name: 'additionalFields',
 					type: 'collection',
@@ -1369,50 +1444,18 @@ export const agentsResource: GeneratedResource = {
 					default: {},
 					options: [
 						{
-							displayName: 'Project ID',
-							name: 'projectId',
-							type: 'string',
-							default: '',
-						},
-					],
-				}
-			],
-		},
-		{
-			value: 'setAgentExecutionControl',
-			name: 'Set Agent Execution Control',
-			action: 'Explicit user request only: pause or resume your agents in the selected scope',
-			description: 'Explicit user request only: pause or resume your agents in the selected scope. Pauses block new work and stale approvals; cancellation may be partial and effects already accepted by providers cannot be undone. Resume never enables disabled tasks. An agent cannot resume itself while paused.',
-			routeSpec: {"method":"PUT","path":"/api/agents/execution-control","queryParams":[]},
-			properties: [
-				{
-					displayName: 'Paused',
-					name: 'paused',
-					type: 'boolean',
-					required: true,
-					description: 'Whether to enable paused',
-					default: false,
-				},
-				{
-					displayName: 'Additional Fields',
-					name: 'additionalFields',
-					type: 'collection',
-					placeholder: 'Add Field',
-					default: {},
-					options: [
-						{
-							displayName: 'Agency ID',
-							name: 'agencyId',
-							type: 'string',
-							description: 'Explicit selected agency, Entreprises only',
-							default: '',
+							displayName: 'Subscribe',
+							name: 'subscribe',
+							type: 'json',
+							description: 'Event types to enable (e.g. deal.won). (provide a JSON array).',
+							default: '[]',
 						},
 						{
-							displayName: 'Project ID',
-							name: 'projectId',
-							type: 'string',
-							description: 'Entrepreneurs project; omit to control all your personal agents',
-							default: '',
+							displayName: 'Unsubscribe',
+							name: 'unsubscribe',
+							type: 'json',
+							description: 'Event types to disable. (provide a JSON array).',
+							default: '[]',
 						},
 					],
 				}
@@ -1432,6 +1475,23 @@ export const agentsResource: GeneratedResource = {
 					required: true,
 					description: 'Null = everywhere possible · [] = nowhere · list = exactly these. (provide a JSON array).',
 					default: '[]',
+				}
+			],
+		},
+		{
+			value: 'stopAgent',
+			name: 'Stop Agent',
+			action: 'Stop a running AI collaborator',
+			description: 'Stop a running AI collaborator',
+			routeSpec: {"method":"POST","path":"/api/agents/{agent_id}/stop","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Agent ID',
+					name: 'agent_id',
+					type: 'string',
+					required: true,
+					description: 'The agent ID for this operation',
+					default: '',
 				}
 			],
 		},
@@ -1489,7 +1549,7 @@ export const agentsResource: GeneratedResource = {
 			name: 'Teach Agent Fact',
 			action: 'Teach one collaborator a DURABLE fact about the person or about how they want to be helped (« I use first names with clients », « never a meeting on Friday », « my co-founder is Marc »)',
 			description: 'Teach one collaborator a DURABLE fact about the person or about how they want to be helped (« I use first names with clients », « never a meeting on Friday », « my co-founder is Marc »). One fact per call, one short sentence, written from the person\'s point of view. NEVER put anything ephemeral in it (today\'s task, a number that moves every week) nor a secret (password, IBAN, API key). This is not the tone or the avatar (→ `personalize_agent`) nor a goal (→ `create_agent_goal`). Each collaborator has its own memory: a fact taught to the lawyer is unknown to the sales director — a fact that concerns everyone goes to the orchestrator. To take a fact back, `forget_agent_memory`.',
-			routeSpec: {"method":"POST","path":"/api/agents/{agent_id}/memory","queryParams":["projectId"]},
+			routeSpec: {"method":"POST","path":"/api/agents/{agent_id}/memory","queryParams":[]},
 			properties: [
 				{
 					displayName: 'Agent ID',
@@ -1497,14 +1557,6 @@ export const agentsResource: GeneratedResource = {
 					type: 'string',
 					required: true,
 					description: 'The agent ID for this operation',
-					default: '',
-				},
-				{
-					displayName: 'Project ID',
-					name: 'projectId',
-					type: 'string',
-					required: true,
-					description: 'Project concerned (uuid). Required: the memory belongs to one project.',
 					default: '',
 				},
 				{
@@ -1530,6 +1582,48 @@ export const agentsResource: GeneratedResource = {
 					type: 'string',
 					required: true,
 					description: 'The agent ID for this operation',
+					default: '',
+				}
+			],
+		},
+		{
+			value: 'toggleScheduledTask',
+			name: 'Toggle Scheduled Task',
+			action: 'PAUSE (`enabled: false`) or RESUME (`enabled: true`) a scheduled task without deleting it',
+			description: 'PAUSE (`enabled: false`) or RESUME (`enabled: true`) a scheduled task without deleting it. Not a toggle: you send the state you want. Resuming RE-ARMS paid runs, which is why it goes through approval. A task auto-paused after 3 consecutive failures is resumed here — but check the cause first (its last result, or `trial_run_scheduled_task`) instead of re-arming blind: the same failure will burn the same credits at the next tick. Pausing keeps the whole history, which is what to offer instead of `delete_scheduled_task`.',
+			routeSpec: {"method":"POST","path":"/api/agents/scheduled-tasks/{id}/toggle","queryParams":[]},
+			properties: [
+				{
+					displayName: 'ID',
+					name: 'id',
+					type: 'string',
+					required: true,
+					description: 'The ID for this operation',
+					default: '',
+				},
+				{
+					displayName: 'Enabled',
+					name: 'enabled',
+					type: 'boolean',
+					required: true,
+					description: 'Whether the state you want. true re-arms paid runs.',
+					default: false,
+				}
+			],
+		},
+		{
+			value: 'trialRunScheduledTask',
+			name: 'Trial Run Scheduled Task',
+			action: 'The « essai » of a scheduled task: runs its collaborator in FORCED suggestion mode and returns what it WOULD have done (proposed actions, translated into the person\'s language), sending and executing nothing — even when the task or the collaborator are on autopilot (`forceSuggest` overrides both)',
+			description: 'The « essai » of a scheduled task: runs its collaborator in FORCED suggestion mode and returns what it WOULD have done (proposed actions, translated into the person\'s language), sending and executing nothing — even when the task or the collaborator are on autopilot (`forceSuggest` overrides both). Use it right after creating or changing a task to show the expected result, or when the person doubts what it produces. It COSTS credits like a real run — there is no other way to preview it, so say so before calling. 409 when the collaborator is already running; 403 when the task is not theirs. The trial counts neither as « last result » nor in the task history, and does not reset its failure counter. An empty `actions: []` is a legitimate outcome (« nothing to propose »), not an error. Aurentia for Entrepreneurs only.',
+			routeSpec: {"method":"POST","path":"/api/aurentia/agents/scheduled-tasks/{id}/trial","queryParams":[]},
+			properties: [
+				{
+					displayName: 'ID',
+					name: 'id',
+					type: 'string',
+					required: true,
+					description: 'The ID for this operation',
 					default: '',
 				}
 			],
@@ -1704,6 +1798,104 @@ export const agentsResource: GeneratedResource = {
 							type: 'json',
 							description: 'Optional editable fields to remove entirely. Required fields, identifiers and safeguards cannot be removed. Never specify a field in both changes and unset. (provide a JSON array)',
 							default: '[]',
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'updateScheduledTask',
+			name: 'Update Scheduled Task',
+			action: 'Change an existing scheduled task — ONLY the fields you send change, no default is rewritten over an omitted one',
+			description: 'Change an existing scheduled task — ONLY the fields you send change, no default is rewritten over an omitted one. To change the frequency, send a 5-field `cron` (or null to make it manual) and, when the person spoke in plain language, `nl_input` to keep their wording. To change what the collaborator does, `task_prompt` in plain language — never a machine tool name, the instruction is displayed as is. `auto_approve: true` makes the run execute its actions WITHOUT validation on every tick: it grants autonomy, so it only ever goes through on an explicit request. `pinned_capabilities` refuses an explicitly empty list — omit the field to leave it alone. To pause, `toggle_scheduled_task`; to delete, `delete_scheduled_task`; to see what it would produce, `trial_run_scheduled_task`.',
+			routeSpec: {"method":"PATCH","path":"/api/agents/scheduled-tasks/{id}","queryParams":[]},
+			properties: [
+				{
+					displayName: 'ID',
+					name: 'id',
+					type: 'string',
+					required: true,
+					description: 'The ID for this operation',
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Auto Approve',
+							name: 'auto_approve',
+							type: 'boolean',
+							description: 'Whether true = actions execute with no validation on every run',
+							default: false,
+						},
+						{
+							displayName: 'Bot Output Enabled',
+							name: 'bot_output_enabled',
+							type: 'boolean',
+							description: 'Whether deprecated, kept for older callers. Prefer `output_channels`.',
+							default: false,
+						},
+						{
+							displayName: 'Cron',
+							name: 'cron',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Name',
+							name: 'name',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Nl Input',
+							name: 'nl_input',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Output Channels',
+							name: 'output_channels',
+							type: 'json',
+							description: 'Where the result of each run is delivered. null = every channel currently available, re-resolved at every delivery; [] = deliver nowhere; an explicit list = exactly those, frozen. This is THE setting to change on a collaborator\'s own signature initiative when the person says « send it to me on Telegram instead » or « stop emailing me that ». An unlinked channel is filtered at delivery, never attempted; the delivery costs the same whatever the number of channels. (provide a JSON array)',
+							default: '[]',
+						},
+						{
+							displayName: 'Pinned Capabilities',
+							name: 'pinned_capabilities',
+							type: 'json',
+							description: 'Provide a JSON array',
+							default: '[]',
+						},
+						{
+							displayName: 'Rotation',
+							name: 'rotation',
+							type: 'json',
+							description: 'Provide a JSON object',
+							default: '{}',
+						},
+						{
+							displayName: 'Skip Holidays',
+							name: 'skip_holidays',
+							type: 'boolean',
+							description: 'Whether to enable skip holidays',
+							default: false,
+						},
+						{
+							displayName: 'Task Prompt',
+							name: 'task_prompt',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Timezone',
+							name: 'timezone',
+							type: 'string',
+							default: '',
 						},
 					],
 				}

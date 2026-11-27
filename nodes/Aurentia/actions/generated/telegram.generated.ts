@@ -29,7 +29,7 @@ export const telegramResource: GeneratedResource = {
 			value: 'unlinkTelegram',
 			name: 'Unlink Telegram',
 			action: 'Unlink the person\'s Telegram account: a goodbye DM from the bot, a revocation written to the audit log (Schrems II compliance path), and no more Telegram notifications',
-			description: 'Unlink the person\'s Telegram account: a goodbye DM from the bot, a revocation written to the audit log (Schrems II compliance path), and no more Telegram notifications. Reversible by running `/link` again from Telegram (`link_telegram`). On an explicit request only.',
+			description: 'Unlink the person\'s Telegram account: a goodbye DM from the bot, a revocation written to the audit log (Schrems II compliance path), and no more Telegram notifications. Reversible by running `/link` again from Telegram (`link_telegram`). On an explicit request only. This is the COMMUNITY bot of the Aurentia account — a PERSONAL Telegram bot the person registered is disconnected with `disconnect_telegram_bot`, another object entirely.',
 			routeSpec: {"method":"DELETE","path":"/api/telegram/link","queryParams":[]},
 			properties: [
 

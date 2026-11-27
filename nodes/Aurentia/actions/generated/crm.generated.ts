@@ -280,6 +280,23 @@ export const crmResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'completeCallSession',
+			name: 'Complete Call Session',
+			action: 'Complete a call session',
+			description: 'Complete a call session',
+			routeSpec: {"method":"POST","path":"/api/aurentia/crm/call-sessions/{session_id}/complete","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Session ID',
+					name: 'session_id',
+					type: 'string',
+					required: true,
+					description: 'The session ID for this operation',
+					default: '',
+				}
+			],
+		},
+		{
 			value: 'completeCrmOnboarding',
 			name: 'Complete CRM Onboarding',
 			action: 'Initialise the project\'s CRM with one or more pipelines + their stages',
@@ -367,6 +384,127 @@ export const crmResource: GeneratedResource = {
 							type: 'json',
 							description: 'Optional — open a deal in the same call (client conversions only). (provide a JSON object).',
 							default: '{}',
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'createCallLog',
+			name: 'Create Call Log',
+			action: 'Log ONE call made inside a cold-call SESSION',
+			description: 'Log ONE call made inside a cold-call SESSION. A call log always hangs off a session: create or pick one first (create_call_session / list_call_sessions) — there is no way to log a stray call without it. To simply note something on a contact outside a calling campaign, use the contact activity/notes tools instead.',
+			routeSpec: {"method":"POST","path":"/api/aurentia/crm/call-logs","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Session ID',
+					name: 'session_id',
+					type: 'string',
+					required: true,
+					description: 'UUID of the cold-call session this call belongs to (list_call_sessions, or the session just created with create_call_session). Required — the route has no fallback session.',
+					default: '',
+				},
+				{
+					displayName: 'Contact ID',
+					name: 'contact_id',
+					type: 'string',
+					required: true,
+					description: 'UUID of the CRM contact who was called (list_contacts)',
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Callback Date',
+							name: 'callback_date',
+							type: 'string',
+							description: 'When to call back, ISO 8601. Fill it whenever outcome is callback — that is what puts the reminder in the pipeline.',
+							default: '',
+						},
+						{
+							displayName: 'Duration Seconds',
+							name: 'duration_seconds',
+							type: 'number',
+							description: 'Call length in SECONDS (not minutes). Omit it when the person did not say.',
+							default: 0,
+						},
+						{
+							displayName: 'Notes',
+							name: 'notes',
+							type: 'string',
+							description: 'What was said, in the words of the person reporting the call (max 2000)',
+							default: '',
+						},
+						{
+							displayName: 'Outcome',
+							name: 'outcome',
+							type: 'options',
+							description: 'How the call ended. \'rdv\' = a meeting was booked, \'callback\' = call back later (then fill callback_date), \'no_answer\' = nobody picked up. Use the closed list — a free-text outcome is rejected.',
+							default: 'callback',
+							options: [
+								{ name: 'Callback', value: 'callback' },
+								{ name: 'No Answer', value: 'no_answer' },
+								{ name: 'Not Interested', value: 'not_interested' },
+								{ name: 'Other', value: 'other' },
+								{ name: 'Rdv', value: 'rdv' },
+							],
+						},
+						{
+							displayName: 'Personalized Script',
+							name: 'personalized_script',
+							type: 'string',
+							description: 'The script actually used for this call, when it was tailored to the contact (see personalize_call_script)',
+							default: '',
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'createCallSession',
+			name: 'Create Call Session',
+			action: 'Create a cold-call session (batch calling) — title required, plus at least one contact_id',
+			description: 'Create a cold-call session (batch calling) — title required, plus at least one contact_id',
+			routeSpec: {"method":"POST","path":"/api/aurentia/crm/call-sessions","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Title',
+					name: 'title',
+					type: 'string',
+					required: true,
+					default: '',
+				},
+				{
+					displayName: 'Contact IDs',
+					name: 'contact_ids',
+					type: 'json',
+					required: true,
+					description: 'Provide a JSON array',
+					default: '[]',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Base Script',
+							name: 'base_script',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Goal',
+							name: 'goal',
+							type: 'string',
+							default: '',
 						},
 					],
 				}
@@ -1026,6 +1164,23 @@ export const crmResource: GeneratedResource = {
 					type: 'string',
 					required: true,
 					description: 'The script ID for this operation',
+					default: '',
+				}
+			],
+		},
+		{
+			value: 'deleteCallSession',
+			name: 'Delete Call Session',
+			action: 'Delete a call session',
+			description: 'Delete a call session',
+			routeSpec: {"method":"DELETE","path":"/api/aurentia/crm/call-sessions/{session_id}","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Session ID',
+					name: 'session_id',
+					type: 'string',
+					required: true,
+					description: 'The session ID for this operation',
 					default: '',
 				}
 			],
@@ -1902,6 +2057,23 @@ export const crmResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'markCallEmailSent',
+			name: 'Mark Call Email Sent',
+			action: 'Mark the follow-up email as sent',
+			description: 'Mark the follow-up email as sent',
+			routeSpec: {"method":"POST","path":"/api/aurentia/crm/call-logs/{log_id}/email-sent","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Log ID',
+					name: 'log_id',
+					type: 'string',
+					required: true,
+					description: 'The log ID for this operation',
+					default: '',
+				}
+			],
+		},
+		{
 			value: 'markDealWon',
 			name: 'Mark Deal Won',
 			action: '« C\'est signé » — moves the deal to the WON stage resolved by the server',
@@ -1938,7 +2110,7 @@ export const crmResource: GeneratedResource = {
 			value: 'personalizeCallScript',
 			name: 'Personalize Call Script',
 			action: 'Tailor an existing call script to ONE contact',
-			description: 'Tailor an existing call script to ONE contact. It works on the script TEXT, not on a script ID: read the script first (list_call_scripts / get_call_script) and paste it into base_script. Returns the personalized version; storing or using it happens by hand in CRM › Calls. Billed.',
+			description: 'Tailor an existing call script to ONE contact. It works on the script TEXT, not on a script ID: read the script first (list_call_scripts / get_call_script) and paste it into base_script. Returns the personalized version; storing or using it is a separate step (create_call_log.personalized_script). Billed.',
 			routeSpec: {"method":"POST","path":"/api/aurentia/crm/call-scripts/personalize","queryParams":[]},
 			properties: [
 				{
@@ -2191,6 +2363,23 @@ export const crmResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'startCallSession',
+			name: 'Start Call Session',
+			action: 'Start a call session',
+			description: 'Start a call session',
+			routeSpec: {"method":"POST","path":"/api/aurentia/crm/call-sessions/{session_id}/start","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Session ID',
+					name: 'session_id',
+					type: 'string',
+					required: true,
+					description: 'The session ID for this operation',
+					default: '',
+				}
+			],
+		},
+		{
 			value: 'suggestCallScriptObjectives',
 			name: 'Suggest Call Script Objectives',
 			action: 'Suggest call objectives (AI) for a target — a starting point before generating a full script',
@@ -2247,6 +2436,58 @@ export const crmResource: GeneratedResource = {
 			],
 		},
 		{
+			value: 'updateCallLog',
+			name: 'Update Call Log',
+			action: 'Update a call log entry',
+			description: 'Update a call log entry. outcome=callback with callback_date creates (or re-dates) a task in Tasks — do not create one yourself.',
+			routeSpec: {"method":"PUT","path":"/api/aurentia/crm/call-logs/{log_id}","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Log ID',
+					name: 'log_id',
+					type: 'string',
+					required: true,
+					description: 'The log ID for this operation',
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Callback Date',
+							name: 'callback_date',
+							type: 'string',
+							description: 'ISO datetime. With outcome=callback, a task is created in Tasks, due that day.',
+							default: '',
+						},
+						{
+							displayName: 'Notes',
+							name: 'notes',
+							type: 'string',
+							default: '',
+						},
+						{
+							displayName: 'Outcome',
+							name: 'outcome',
+							type: 'options',
+							default: 'callback',
+							options: [
+								{ name: 'Callback', value: 'callback' },
+								{ name: 'No Answer', value: 'no_answer' },
+								{ name: 'Not Interested', value: 'not_interested' },
+								{ name: 'Other', value: 'other' },
+								{ name: 'Rdv', value: 'rdv' },
+							],
+						},
+					],
+				}
+			],
+		},
+		{
 			value: 'updateCallScript',
 			name: 'Update Call Script',
 			action: 'Update a call script',
@@ -2277,6 +2518,52 @@ export const crmResource: GeneratedResource = {
 						{
 							displayName: 'Name',
 							name: 'name',
+							type: 'string',
+							default: '',
+						},
+					],
+				}
+			],
+		},
+		{
+			value: 'updateCallSession',
+			name: 'Update Call Session',
+			action: 'Update a call session',
+			description: 'Update a call session',
+			routeSpec: {"method":"PUT","path":"/api/aurentia/crm/call-sessions/{session_id}","queryParams":[]},
+			properties: [
+				{
+					displayName: 'Session ID',
+					name: 'session_id',
+					type: 'string',
+					required: true,
+					description: 'The session ID for this operation',
+					default: '',
+				},
+				{
+					displayName: 'Additional Fields',
+					name: 'additionalFields',
+					type: 'collection',
+					placeholder: 'Add Field',
+					default: {},
+					options: [
+						{
+							displayName: 'Base Script',
+							name: 'base_script',
+							type: 'string',
+							description: 'Opening script read on every call of the session',
+							default: '',
+						},
+						{
+							displayName: 'Goal',
+							name: 'goal',
+							type: 'string',
+							description: 'What this calling session is trying to achieve',
+							default: '',
+						},
+						{
+							displayName: 'Title',
+							name: 'title',
 							type: 'string',
 							default: '',
 						},
